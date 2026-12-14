@@ -69,6 +69,33 @@
                 </tbody>
               </table>
             </section>
+          } @else if (activeCvSection() === CvSection.Skills) {
+            <section class="cv-section">
+              <div class="skills-layout">
+                @for (category of cvSkills; track category.category) {
+                  <div class="skill-category">
+                    <div class="category-title">
+                      <p>{{ category.category }}</p>
+                    </div>
+
+                    <div class="category-content">
+                      <table class="skills-table">
+                        <tbody>
+                          @for (skill of category.skills; track skill.name) {
+                            <tr>
+                              <td>{{ skill.name }}</td>
+                              <td>{{ skill.level }}</td>
+                            </tr>
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <p class="cv-note">* + Class B Driving License</p>
+            </section>
           }
         </div>
       </div>

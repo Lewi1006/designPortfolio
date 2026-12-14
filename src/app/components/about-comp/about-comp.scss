@@ -55,8 +55,7 @@
   @include d-flex(row, flex-start, flex-start, 200px);
 
   .cv-navigation {
-
-    .arrow-back{
+    .arrow-back {
       font-size: 20px;
       font-weight: bold;
     }
@@ -73,6 +72,8 @@
   }
 }
 
+
+// EXPERIENCE
 .cv-table {
   width: 100%;
   border-collapse: collapse;
@@ -89,4 +90,47 @@
   p {
     margin: 0 0 3px;
   }
+}
+
+
+// SKILLS
+.skills-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  width: 100%;
+}
+
+.skill-category {
+  display: flex;
+  width: 100%;
+  gap: 30px;
+}
+
+.category-title {
+  width: 20%;
+  flex-shrink: 0;
+}
+
+.category-content {
+  flex: 1;
+}
+
+.skills-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  td {
+    padding: 0 0 3px;
+    vertical-align: top;
+  }
+
+  td:last-child {
+    text-align: right;
+  }
+}
+
+.cv-note {
+  margin-top: 20px;
+  font-style: italic;
 }

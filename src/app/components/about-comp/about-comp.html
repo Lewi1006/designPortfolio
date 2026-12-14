@@ -96,6 +96,22 @@
 
               <p class="cv-note">* + Class B Driving License</p>
             </section>
+          } @else if (activeCvSection() === CvSection.Education) {
+            <section class="cv-section">
+              <table class="cv-table">
+                <tbody>
+                  @for (education of cvEducation; track $index) {
+                    <tr>
+                      <td class="cv-date">{{ education.date }}</td>
+                      <td>
+                        <p>{{ education.title }}</p>
+                        <p>{{ education.description }}</p>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </section>
           }
         </div>
       </div>

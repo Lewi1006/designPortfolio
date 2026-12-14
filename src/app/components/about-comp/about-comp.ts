@@ -3,6 +3,7 @@ import { CvSection } from '../../shared/enums/cv-sections.enum';
 import { CVSECTIONSDB } from '../../data/cv-sections.db';
 import { CVEXPERIENCEDB } from '../../data/cv-experience.db';
 import { CVSKILLSDB } from '../../data/cv-skills.db';
+import { CVEDUCATIONDB } from '../../data/cv-education.db';
 
 @Component({
   imports: [],
@@ -19,6 +20,7 @@ export class AboutComp {
   cvSections = CVSECTIONSDB;
   cvExperience = CVEXPERIENCEDB;
   cvSkills = CVSKILLSDB;
+  cvEducation = CVEDUCATIONDB;
 
   openCv() {
     this.showCv.set(true);

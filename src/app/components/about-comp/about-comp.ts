@@ -1,6 +1,7 @@
 import { Component, signal } from '@angular/core';
 import { CvSection } from '../../shared/enums/cv-sections.enum';
 import { CVSECTIONSDB } from '../../data/cv-sections.db';
+import { CVEXPERIENCEDB } from '../../data/cv-experience.db';
 
 @Component({
   imports: [],
@@ -10,12 +11,19 @@ import { CVSECTIONSDB } from '../../data/cv-sections.db';
 })
 export class AboutComp {
   showCv = signal(false);
+  activeCvSection = signal<CvSection>(CvSection.Experience);
+  
+  CvSection = CvSection;
 
   cvSections = CVSECTIONSDB;
-  CvSection = CvSection;
-  activeCvSection = signal<CvSection>(CvSection.Experience);
+  cvExperience = CVEXPERIENCEDB;
+  
 
   openCv() {
     this.showCv.set(true);
   }
+
+  closeCv() {
+  this.showCv.set(false);
+}
 }

@@ -38,6 +38,7 @@
       <div class="layout-wrapper">
         <div class="cv-layout">
           <nav class="cv-navigation">
+            <button type="button" class="arrow-back" (click)="closeCv()">&#8592;</button>
             @for (section of cvSections; track section.id) {
               <button
                 type="button"
@@ -51,92 +52,22 @@
 
           @if (activeCvSection() === CvSection.Experience) {
             <section class="cv-section">
-              <!-- WORK EXPERIENCE -->
-              <section class="cv-work">
-                <div class="cv-two-columns">
-                  <div class="cv-column">
-                    <div class="cv-entry">
-                      <span class="cv-date">2025</span>
-                      <div>
-                        <p>Freelance Graphic Designer</p>
-                        <p>Hessische Dokumentarfilmtage — LETs DOK</p>
-                      </div>
-                    </div>
+              <table class="cv-table">
+                <tbody>
+                  @for (experience of cvExperience; track $index) {
+                    <tr>
+                      <td class="cv-date">{{ experience.date }}</td>
+                      <td>
+                        <p>{{ experience.title }}</p>
 
-                    <div class="cv-entry">
-                      <span class="cv-date">2024</span>
-                      <div>
-                        <p>Design & Production Assistant Intern</p>
-                        <p>Studio Alona Rodeh, Berlin</p>
-                      </div>
-                    </div>
-
-                    <div class="cv-entry">
-                      <span class="cv-date">2024</span>
-                      <div>
-                        <p>Communications Intern</p>
-                        <p>Das Progressive Zentrum, Berlin</p>
-                      </div>
-                    </div>
-
-                    <div class="cv-entry">
-                      <span class="cv-date">2023</span>
-                      <div>
-                        <p>Risography Studio Intern</p>
-                        <p>Jumbo Press, Barcelona, Spain</p>
-                      </div>
-                    </div>
-
-                    <div class="cv-entry">
-                      <span class="cv-date">2018 -</span>
-                      <div>
-                        <p>Editorial & Content Team</p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div class="cv-column">
-                    <div class="cv-entry">
-                      <span class="cv-date">2024</span>
-                      <div>
-                        <p>Marmota Maps</p>
-                      </div>
-                    </div>
-
-                    <div class="cv-entry">
-                      <span class="cv-date">2018 - 2019</span>
-                      <div>
-                        <p>Screen Printing Tutor</p>
-                        <p>University of Applied Sciences Mainz</p>
-                      </div>
-                    </div>
-
-                    <div class="cv-entry">
-                      <span class="cv-date">2017</span>
-                      <div>
-                        <p>Video Production & Social Media Intern</p>
-                        <p>CityStudio Vancouver</p>
-                      </div>
-                    </div>
-
-                    <div class="cv-entry">
-                      <span class="cv-date">2015 - 2017</span>
-                      <div>
-                        <p>Editorial team, camera, sound, PR</p>
-                        <p>CampusTV Mainz</p>
-                      </div>
-                    </div>
-
-                    <div class="cv-entry">
-                      <span class="cv-date">2016</span>
-                      <div>
-                        <p>Editorial Intern</p>
-                        <p>ZDF Landesstudio, Mainz</p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </section>
+                        @if (experience.company) {
+                          <p>{{ experience.company }}</p>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
             </section>
           }
         </div>

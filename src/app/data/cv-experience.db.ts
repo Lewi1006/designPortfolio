@@ -22,12 +22,9 @@ export const CVEXPERIENCEDB: CvExperience[] = [
     company: 'Jumbo Press, Barcelona, Spain'
   },
   {
-    date: '2018 -',
-    title: 'Editorial & Content Team'
-  },
-  {
-    date: '2024',
-    title: 'Marmota Maps'
+    date: '2018 - 2024',
+    title: 'Editorial & Content Team',
+    company: 'Marmota Maps'
   },
   {
     date: '2018 - 2019',

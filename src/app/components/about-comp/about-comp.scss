@@ -64,6 +64,7 @@
 
     button {
       font-style: italic;
+      cursor: pointer;
 
       &.active {
         font-weight: bold;

@@ -8,6 +8,7 @@ import { ProjectDetailComp } from './components/project-detail-comp/project-deta
 export const routes: Routes = [
   { path: '', component: LandingComp },
   { path: 'about', component: AboutComp },
+  { path: 'about/cv', component: AboutComp },
   { path: 'frontend', component: FrontendComp },
   { path: 'design', component: DesignComp },
   { path: 'frontend/:slug', component: ProjectDetailComp },

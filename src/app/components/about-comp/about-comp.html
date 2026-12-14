@@ -112,6 +112,22 @@
                 </tbody>
               </table>
             </section>
+          } @else if (activeCvSection() === CvSection.Projects) {
+            <section class="cv-section">
+              <table class="cv-table">
+                <tbody>
+                  @for (project of cvProject; track $index) {
+                    <tr>
+                      <td class="cv-date">{{ project.date }}</td>
+                      <td>
+                        <p>{{ project.title }}</p>
+                        <p>{{ project.description }}</p>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </section>
           }
         </div>
       </div>

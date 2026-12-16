@@ -38,14 +38,69 @@ export class TrinketComp {
   onImageLoad(event: Event) {
     const image = event.target as HTMLImageElement;
 
+    // Get the displayed image dimensions
     const imageWidth: number = image.getBoundingClientRect().width;
     const imageHeight: number = image.getBoundingClientRect().height;
 
-    // console.log(imageWidth, imageHeight);
-
+    this.createPixelMask(image);
     // send the values as output signal to parent comp (landing) so that it can pass the img dimensions to the trinket service
     // data object is emitted as $event here
     this.imageLoaded.emit({ id: this.trinket()!.id, width: imageWidth, height: imageHeight });
+  }
+
+  // Creates a collision mask from the image.
+  createPixelMask(image: HTMLImageElement) {
+    const canvas = this.createCanvas(image);
+    if (!canvas) return;
+
+    // Reads the pixel data from the canvas.
+    // Each pixel contains four values: red, green, blue and alpha (transparency).
+    // We'll use the alpha values to determine which parts of the image are visible.
+    const imageData = this.getImageData(canvas);
+    if (!imageData) return;
+
+    const mask = this.extractAlphaMask(imageData);
+
+    return mask;
+  }
+
+    // Creates a canvas and draws the image onto it.
+  createCanvas(image: HTMLImageElement) {
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d');
+
+    if (!context) return;
+
+    // Match the canvas size to the original image.
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+
+    context.drawImage(image, 0, 0);
+
+    return canvas;
+  }
+
+   // Reads the pixel data from the canvas.
+  getImageData(canvas: HTMLCanvasElement) {
+    const context = canvas.getContext('2d');
+
+    if (!context) return;
+
+    return context.getImageData(0, 0, canvas.width, canvas.height);
+  }
+
+   // Creates a mask using the transparency of each pixel.
+  extractAlphaMask(imageData: ImageData) {
+    const pixels = imageData.data;
+    const mask = [];
+
+     // Read only the alpha value of each pixel.
+    for (let i = 3; i < pixels.length; i += 4) {
+       // 1 = visible pixel, 0 = transparent pixel.
+      mask.push(pixels[i] > 0 ? 1 : 0);
+    }
+
+    return mask;
   }
 
   // coordinates where the trinket was clicked

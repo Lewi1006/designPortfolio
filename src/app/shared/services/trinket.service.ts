@@ -7,7 +7,18 @@ import { TRINKETSDB } from '../../data/trinkets.db';
 })
 export class TrinketService {
   // #region Properties
-  trinkets = signal<Trinket[]>(TRINKETSDB);
+  // trinkets = signal<Trinket[]>(TRINKETSDB.slice(0, 8));
+  // Shuffle all trinkets once
+  shuffledTrinkets = [...TRINKETSDB].sort(() => Math.random() - 0.5);
+
+  // Display the first 8
+  trinkets = signal<Trinket[]>(this.shuffledTrinkets.slice(0, 8));
+
+  // Keep track of the next trinket to add
+  nextTrinketIndex = 8;
+
+  initialTrinketsLoaded = false;
+  isInitialLayoutReady = signal(false);
 
   trinketTouched = signal(false);
   // imageDimensions signal contains an array with the dimensions of all images that have loaded
@@ -37,6 +48,9 @@ export class TrinketService {
   restitution = 1.25;
   maxSpeed = 3;
 
+  // Spawning
+  spawnTimeoutId: ReturnType<typeof setTimeout> | null = null;
+
   // Stores pairs of trinkets that are currently colliding.
   activeCollisions = new Set<string>();
 
@@ -59,14 +73,66 @@ export class TrinketService {
   // existingDimensions = the array currently stored in the signal (automatically passed by .update())
   // ...existingDimensions = copies all existing objects into a new array
   // imageDimensions = adds the newly received dimensions object to the array
-  setImageDimensions(imageDimensions: { id: number; width: number; height: number }) {
-    this.imageDimensions.update((existingDimensions) => [...existingDimensions, imageDimensions]);
+  // setImageDimensions(imageDimensions: { id: number; width: number; height: number }) {
+  //   this.imageDimensions.update((existingDimensions) => [...existingDimensions, imageDimensions]);
 
-    if (this.imageDimensions().length === TRINKETSDB.length) {
-      // console.log('All images loaded!');
+  //   const allLoaded = this.trinkets().every((trinket) =>
+  //     this.imageDimensions().some((image) => image.id === trinket.id),
+  //   );
+
+  //   if (allLoaded) {
+  //     this.randomizePositions();
+  //     this.startAnimation();
+  //   }
+
+  //   // if (this.imageDimensions().length === TRINKETSDB.length) {
+  //   //   // console.log('All images loaded!');
+  //   //   this.randomizePositions();
+  //   //   this.startAnimation();
+  //   // }
+  // }
+
+  setImageDimensions(imageDimensions: { id: number; width: number; height: number }) {
+    this.imageDimensions.update((existingDimensions) => [
+      ...existingDimensions.filter((image) => image.id !== imageDimensions.id),
+      imageDimensions,
+    ]);
+
+    const firstEightLoaded = this.trinkets()
+      .slice(0, 8)
+      .every((trinket) => this.imageDimensions().some((image) => image.id === trinket.id));
+
+    if (firstEightLoaded && !this.initialTrinketsLoaded) {
+      this.initialTrinketsLoaded = true;
+
       this.randomizePositions();
+      this.isInitialLayoutReady.set(true);
+
       this.startAnimation();
+      this.startSpawning();
+    } else if (this.initialTrinketsLoaded) {
+      this.setNewTrinketPosition(imageDimensions.id);
     }
+  }
+
+  setNewTrinketPosition(id: number) {
+    const dimensions = this.imageDimensions().find((image) => image.id === id);
+
+    if (!dimensions) return;
+
+    this.trinkets.update((trinkets) =>
+      trinkets.map((trinket) => {
+        if (trinket.id !== id) return trinket;
+
+        return {
+          ...trinket,
+          x: Math.random() * Math.max(0, this.trinketAreaWidth - dimensions.width),
+          y: Math.random() * Math.max(0, this.trinketAreaHeight - dimensions.height),
+          velocityX: Math.random() * 2 - 1,
+          velocityY: Math.random() * 2 - 1,
+        };
+      }),
+    );
   }
 
   // this.trinkets() gets the current array of trinkets.
@@ -123,60 +189,59 @@ export class TrinketService {
     this.dragOffsetY = offsetY;
   }
 
-
   dragTrinket(id: number, clientX: number, clientY: number) {
-  const position = this.getClampedPosition(id, clientX, clientY);
-  if (!position) return;
+    const position = this.getClampedPosition(id, clientX, clientY);
+    if (!position) return;
 
-  const { x, y } = position;
+    const { x, y } = position;
 
-  const current = this.trinkets().find((trinket) => trinket.id === id);
-  if (!current) return;
+    const current = this.trinkets().find((trinket) => trinket.id === id);
+    if (!current) return;
 
-  const movementX = x - current.x;
-  const movementY = y - current.y;
+    const movementX = x - current.x;
+    const movementY = y - current.y;
 
-  const distance = Math.sqrt(movementX ** 2 + movementY ** 2);
-  const steps = Math.max(1, Math.ceil(distance / 5));
+    const distance = Math.sqrt(movementX ** 2 + movementY ** 2);
+    const steps = Math.max(1, Math.ceil(distance / 5));
 
-  const stepX = movementX / steps;
-  const stepY = movementY / steps;
+    const stepX = movementX / steps;
+    const stepY = movementY / steps;
 
-  for (let i = 1; i <= steps; i++) {
-    const nextX = current.x + stepX * i;
-    const nextY = current.y + stepY * i;
+    for (let i = 1; i <= steps; i++) {
+      const nextX = current.x + stepX * i;
+      const nextY = current.y + stepY * i;
 
-    this.trinkets.update((trinkets) =>
-      trinkets.map((trinket) =>
-        trinket.id === id ? { ...trinket, x: nextX, y: nextY } : trinket,
-      ),
-    );
+      this.trinkets.update((trinkets) =>
+        trinkets.map((trinket) =>
+          trinket.id === id ? { ...trinket, x: nextX, y: nextY } : trinket,
+        ),
+      );
 
-    const otherTrinkets = this.trinkets().filter((trinket) => trinket.id !== id);
+      const otherTrinkets = this.trinkets().filter((trinket) => trinket.id !== id);
 
-    for (const other of otherTrinkets) {
-      if (this.checkMaskCollision(id, other.id)) {
-        break;
+      for (const other of otherTrinkets) {
+        if (this.checkMaskCollision(id, other.id)) {
+          break;
+        }
       }
     }
   }
-}
 
-getClampedPosition(id: number, clientX: number, clientY: number) {
-  const dimensions = this.imageDimensions().find((image) => image.id === id);
-  if (!dimensions) return null;
+  getClampedPosition(id: number, clientX: number, clientY: number) {
+    const dimensions = this.imageDimensions().find((image) => image.id === id);
+    if (!dimensions) return null;
 
-  const newX = clientX - this.trinketAreaLeft - this.dragOffsetX;
-  const newY = clientY - this.trinketAreaTop - this.dragOffsetY;
+    const newX = clientX - this.trinketAreaLeft - this.dragOffsetX;
+    const newY = clientY - this.trinketAreaTop - this.dragOffsetY;
 
-  const maxX = this.trinketAreaWidth - dimensions.width;
-  const maxY = this.trinketAreaHeight - dimensions.height;
+    const maxX = this.trinketAreaWidth - dimensions.width;
+    const maxY = this.trinketAreaHeight - dimensions.height;
 
-  return {
-    x: Math.min(Math.max(0, newX), maxX),
-    y: Math.min(Math.max(0, newY), maxY),
-  };
-}
+    return {
+      x: Math.min(Math.max(0, newX), maxX),
+      y: Math.min(Math.max(0, newY), maxY),
+    };
+  }
 
   bringToFront(id: number) {
     const highestZIndex = Math.max(...this.trinkets().map((trinket) => trinket.zIndex));
@@ -511,5 +576,59 @@ getClampedPosition(id: number, clientX: number, clientY: number) {
     );
   }
 
+  startSpawning() {
+    // Wait 10 seconds before adding the first new trinket
+    this.spawnTimeoutId = setTimeout(() => {
+      this.addNextTrinket();
+    }, 10000);
+  }
+
+  addNextTrinket() {
+    // Stop if all trinkets have appeared
+    if (this.nextTrinketIndex >= this.shuffledTrinkets.length) {
+      return;
+    }
+
+    const nextTrinket = this.shuffledTrinkets[this.nextTrinketIndex];
+
+    // Add the next trinket to the displayed list
+    this.trinkets.update((trinkets) => [...trinkets, nextTrinket]);
+
+    // Move to the next entry
+    this.nextTrinketIndex++;
+
+    // Wait a random 3–5 seconds before adding another
+    const nextDelay = 3000 + Math.random() * 2000;
+
+    this.spawnTimeoutId = setTimeout(() => {
+      this.addNextTrinket();
+    }, nextDelay);
+  }
+
+  resetTrinkets() {
+    // Stop the previous animation
+    this.stopAnimation();
+
+    // Stop the previous spawning timer
+    if (this.spawnTimeoutId) {
+      clearTimeout(this.spawnTimeoutId);
+    }
+
+    // Create a fresh random order
+    this.shuffledTrinkets = [...TRINKETSDB].sort(() => Math.random() - 0.5);
+
+    // Reset the first 8 trinkets
+    this.trinkets.set(this.shuffledTrinkets.slice(0, 8));
+    this.nextTrinketIndex = 8;
+
+    // Reset the loading state
+    this.initialTrinketsLoaded = false;
+    this.trinketTouched.set(false);
+
+    // Clear old image dimensions
+    this.imageDimensions.set([]);
+
+    this.isInitialLayoutReady.set(false);
+  }
   // #endregion
 }

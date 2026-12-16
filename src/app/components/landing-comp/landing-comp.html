@@ -18,6 +18,8 @@
       }
     </div>
 
-    <button class="push-to-play" type="button">Push to Play</button>
+    @if (!trinketService.trinketTouched()) {
+      <button class="push-to-play" type="button">Push to Play</button>
+    }
   </div>
 </section>

@@ -60,6 +60,8 @@ export class LandingComp implements AfterViewInit {
       pointerLocation.offsetY,
     );
     this.trinketService.bringToFront(pointerLocation.id);
+
+    this.trinketService.trinketTouched.set(true);
   }
 
   onPointerMoved(pointerLocation: { id: number; clientX: number; clientY: number }) {

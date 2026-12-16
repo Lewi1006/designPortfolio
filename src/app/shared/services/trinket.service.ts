@@ -8,6 +8,8 @@ import { TRINKETSDB } from '../../data/trinkets.db';
 export class TrinketService {
   // #region Properties
   trinkets = signal<Trinket[]>(TRINKETSDB);
+
+  trinketTouched = signal(false);
   // imageDimensions signal contains an array with the dimensions of all images that have loaded
   imageDimensions = signal<{ id: number; width: number; height: number }[]>([]);
   pixelMasks = signal<

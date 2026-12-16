@@ -26,9 +26,17 @@ export class TrinketComp {
     clientY: number;
   }>();
 
+  pixelMaskCreated = output<{
+    id: number;
+    mask: number[];
+  }>();
+
   pointerEnded = output<number>();
 
   isDragging = false;
+
+  // downsample our pixel mask
+  maskScale = 16;
 
   // event.target — gets the HTML element that triggered the event.
   // as HTMLImageElement — tells TypeScript that this element is an image.
@@ -61,10 +69,13 @@ export class TrinketComp {
 
     const mask = this.extractAlphaMask(imageData);
 
-    return mask;
+    this.pixelMaskCreated.emit({
+      id: this.trinket()!.id,
+      mask: mask,
+    });
   }
 
-    // Creates a canvas and draws the image onto it.
+  // Creates a canvas and draws the image onto it.
   createCanvas(image: HTMLImageElement) {
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('2d');
@@ -80,7 +91,7 @@ export class TrinketComp {
     return canvas;
   }
 
-   // Reads the pixel data from the canvas.
+  // Reads the pixel data from the canvas.
   getImageData(canvas: HTMLCanvasElement) {
     const context = canvas.getContext('2d');
 
@@ -89,14 +100,14 @@ export class TrinketComp {
     return context.getImageData(0, 0, canvas.width, canvas.height);
   }
 
-   // Creates a mask using the transparency of each pixel.
+  // Creates a mask using the transparency of each pixel.
   extractAlphaMask(imageData: ImageData) {
     const pixels = imageData.data;
     const mask = [];
 
-     // Read only the alpha value of each pixel.
+    // Read only the alpha value of each pixel.
     for (let i = 3; i < pixels.length; i += 4) {
-       // 1 = visible pixel, 0 = transparent pixel.
+      // 1 = visible pixel, 0 = transparent pixel.
       mask.push(pixels[i] > 0 ? 1 : 0);
     }
 

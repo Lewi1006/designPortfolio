@@ -33,7 +33,7 @@ export class TrinketService {
   animationFrameId = 0;
   friction = 0.9995;
   restitution = 1.25;
-  maxSpeed = 5;
+  maxSpeed = 3;
 
   // Stores pairs of trinkets that are currently colliding.
   activeCollisions = new Set<string>();
@@ -115,45 +115,66 @@ export class TrinketService {
   // #endregion
 
   // #region drag object
-setDragOffset(id: number, offsetX: number, offsetY: number) {
-  this.draggingId = id;
-  this.dragOffsetX = offsetX;
-  this.dragOffsetY = offsetY;
-}
-
-  dragTrinket(id: number, clientX: number, clientY: number) {
-    // find the dimensions of the trinket image
-    const dimensions = this.imageDimensions().find((image) => image.id === id);
-
-    // calculate new x and y coordinates
-    const newX = clientX - this.trinketAreaLeft - this.dragOffsetX;
-    const newY = clientY - this.trinketAreaTop - this.dragOffsetY;
-
-    // trinketarea bounds --> making sure trinket stays in container
-    const maxX = this.trinketAreaWidth - dimensions!.width;
-    const maxY = this.trinketAreaHeight - dimensions!.height;
-
-    // clamp coordinates so the cannot extend the trinketarea --> maxX and max>
-    // making sure newX and newY never go below 0 or above maxX / maxY.
-    const x = Math.min(Math.max(0, newX), maxX);
-    const y = Math.min(Math.max(0, newY), maxY);
-
-    // 1. .update() updates the signal using its current array.
-    // 2. .map() goes through every trinket.
-    // 3. trinket.id === id checks whether this is the trinket we're dragging.
-    // 4. If it matches, we create a copy with the new x and y.
-    // 5. If it doesn't match, we return the original trinket unchanged.
-    // This way, we only update the position of the trinket being dragged.
-
-    this.trinkets.update((existingTrinkets) =>
-      existingTrinkets.map((trinket) => (trinket.id === id ? { ...trinket, x: x, y: y } : trinket)),
-    );
+  setDragOffset(id: number, offsetX: number, offsetY: number) {
+    this.draggingId = id;
+    this.dragOffsetX = offsetX;
+    this.dragOffsetY = offsetY;
   }
 
-  // this.trinkets() gets the array.
-  // .map() creates a new array containing only the zIndex values.
-  // ... spreads those numbers out as individual arguments.
-  // Math.max() returns the highest number.
+
+  dragTrinket(id: number, clientX: number, clientY: number) {
+  const position = this.getClampedPosition(id, clientX, clientY);
+  if (!position) return;
+
+  const { x, y } = position;
+
+  const current = this.trinkets().find((trinket) => trinket.id === id);
+  if (!current) return;
+
+  const movementX = x - current.x;
+  const movementY = y - current.y;
+
+  const distance = Math.sqrt(movementX ** 2 + movementY ** 2);
+  const steps = Math.max(1, Math.ceil(distance / 5));
+
+  const stepX = movementX / steps;
+  const stepY = movementY / steps;
+
+  for (let i = 1; i <= steps; i++) {
+    const nextX = current.x + stepX * i;
+    const nextY = current.y + stepY * i;
+
+    this.trinkets.update((trinkets) =>
+      trinkets.map((trinket) =>
+        trinket.id === id ? { ...trinket, x: nextX, y: nextY } : trinket,
+      ),
+    );
+
+    const otherTrinkets = this.trinkets().filter((trinket) => trinket.id !== id);
+
+    for (const other of otherTrinkets) {
+      if (this.checkMaskCollision(id, other.id)) {
+        break;
+      }
+    }
+  }
+}
+
+getClampedPosition(id: number, clientX: number, clientY: number) {
+  const dimensions = this.imageDimensions().find((image) => image.id === id);
+  if (!dimensions) return null;
+
+  const newX = clientX - this.trinketAreaLeft - this.dragOffsetX;
+  const newY = clientY - this.trinketAreaTop - this.dragOffsetY;
+
+  const maxX = this.trinketAreaWidth - dimensions.width;
+  const maxY = this.trinketAreaHeight - dimensions.height;
+
+  return {
+    x: Math.min(Math.max(0, newX), maxX),
+    y: Math.min(Math.max(0, newY), maxY),
+  };
+}
 
   bringToFront(id: number) {
     const highestZIndex = Math.max(...this.trinkets().map((trinket) => trinket.zIndex));
@@ -167,7 +188,7 @@ setDragOffset(id: number, offsetX: number, offsetY: number) {
   }
 
   endDragging(id: number) {
-     this.draggingId = null;
+    this.draggingId = null;
   }
 
   // #endregion
@@ -190,23 +211,23 @@ setDragOffset(id: number, offsetX: number, offsetY: number) {
     cancelAnimationFrame(this.animationFrameId);
   }
 
-moveTrinkets() {
-  this.trinkets.update((trinkets) =>
-    trinkets.map((trinket) => {
-      if (trinket.id === this.draggingId) {
-        return trinket;
-      }
+  moveTrinkets() {
+    this.trinkets.update((trinkets) =>
+      trinkets.map((trinket) => {
+        if (trinket.id === this.draggingId) {
+          return trinket;
+        }
 
-      return {
-        ...trinket,
-        x: trinket.x + trinket.velocityX,
-        y: trinket.y + trinket.velocityY,
-        velocityX: trinket.velocityX * this.friction,
-        velocityY: trinket.velocityY * this.friction,
-      };
-    }),
-  );
-}
+        return {
+          ...trinket,
+          x: trinket.x + trinket.velocityX,
+          y: trinket.y + trinket.velocityY,
+          velocityX: trinket.velocityX * this.friction,
+          velocityY: trinket.velocityY * this.friction,
+        };
+      }),
+    );
+  }
 
   checkBoundaries() {
     this.trinkets.update((trinkets) =>
@@ -425,40 +446,40 @@ moveTrinkets() {
   }
 
   calculateCollisionResponse(dataA: any, dataB: any) {
-  const normal = this.getCollisionNormal(dataA, dataB);
-  if (!normal) return;
+    const normal = this.getCollisionNormal(dataA, dataB);
+    if (!normal) return;
 
-  const relativeVelocityX = dataB.trinket.velocityX - dataA.trinket.velocityX;
-  const relativeVelocityY = dataB.trinket.velocityY - dataA.trinket.velocityY;
+    const relativeVelocityX = dataB.trinket.velocityX - dataA.trinket.velocityX;
+    const relativeVelocityY = dataB.trinket.velocityY - dataA.trinket.velocityY;
 
-  const velocityAlongNormal = relativeVelocityX * normal.x + relativeVelocityY * normal.y;
+    const velocityAlongNormal = relativeVelocityX * normal.x + relativeVelocityY * normal.y;
 
-  if (velocityAlongNormal > 0) return;
+    if (velocityAlongNormal > 0) return;
 
-  const impulse = -velocityAlongNormal * this.restitution;
+    const impulse = -velocityAlongNormal * this.restitution;
 
-  this.trinkets.update((trinkets) =>
-    trinkets.map((trinket) => {
-      if (trinket.id === dataA.trinket.id || trinket.id === dataB.trinket.id) {
-        const direction = trinket.id === dataA.trinket.id ? -1 : 1;
+    this.trinkets.update((trinkets) =>
+      trinkets.map((trinket) => {
+        if (trinket.id === dataA.trinket.id || trinket.id === dataB.trinket.id) {
+          const direction = trinket.id === dataA.trinket.id ? -1 : 1;
 
-        let velocityX = trinket.velocityX + direction * impulse * normal.x;
-        let velocityY = trinket.velocityY + direction * impulse * normal.y;
+          let velocityX = trinket.velocityX + direction * impulse * normal.x;
+          let velocityY = trinket.velocityY + direction * impulse * normal.y;
 
-        const speed = Math.sqrt(velocityX ** 2 + velocityY ** 2);
+          const speed = Math.sqrt(velocityX ** 2 + velocityY ** 2);
 
-        if (speed > this.maxSpeed) {
-          velocityX = (velocityX / speed) * this.maxSpeed;
-          velocityY = (velocityY / speed) * this.maxSpeed;
+          if (speed > this.maxSpeed) {
+            velocityX = (velocityX / speed) * this.maxSpeed;
+            velocityY = (velocityY / speed) * this.maxSpeed;
+          }
+
+          return { ...trinket, velocityX, velocityY };
         }
 
-        return { ...trinket, velocityX, velocityY };
-      }
-
-      return trinket;
-    }),
-  );
-}
+        return trinket;
+      }),
+    );
+  }
 
   separateTrinkets(dataA: any, dataB: any) {
     const normal = this.getCollisionNormal(dataA, dataB);

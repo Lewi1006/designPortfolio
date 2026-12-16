@@ -41,10 +41,97 @@
 }
 
 .text-container {
-    width: 700px;
+  width: 700px;
+  @include d-flex(column, flex-start, center, 20px);
 
   p {
     color: black;
     text-align: left;
   }
+}
+
+.cv-layout {
+  width: 100%;
+  @include d-flex(row, flex-start, flex-start, 200px);
+
+  .cv-navigation {
+    .arrow-back {
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    @include d-flex(row, flex-start, flex-start, 40px);
+
+    button {
+      font-style: italic;
+      cursor: pointer;
+
+      &.active {
+        font-weight: bold;
+      }
+    }
+  }
+}
+
+
+// EXPERIENCE
+.cv-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  td {
+    padding-bottom: 12px;
+    vertical-align: top;
+  }
+
+  .cv-date {
+    width: 150px;
+  }
+
+  p {
+    margin: 0 0 3px;
+  }
+}
+
+
+// SKILLS
+.skills-layout {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  width: 100%;
+}
+
+.skill-category {
+  display: flex;
+  width: 100%;
+  gap: 30px;
+}
+
+.category-title {
+  width: 20%;
+  flex-shrink: 0;
+}
+
+.category-content {
+  flex: 1;
+}
+
+.skills-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  td {
+    padding: 0 0 3px;
+    vertical-align: top;
+  }
+
+  td:last-child {
+    text-align: right;
+  }
+}
+
+.cv-note {
+  margin-top: 20px;
+  font-style: italic;
 }

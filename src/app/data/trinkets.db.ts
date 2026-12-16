@@ -1,3 +1,4 @@
+
 import { Trinket } from '../shared/interfaces/trinket.interface';
 
 export const TRINKETSDB: Trinket[] = [
@@ -7,6 +8,8 @@ export const TRINKETSDB: Trinket[] = [
     x: 0,
     y: 0,
     zIndex: 1,
+    velocityX: 2,
+    velocityY: 1,
   },
   {
     id: 2,
@@ -14,6 +17,8 @@ export const TRINKETSDB: Trinket[] = [
     x: 0,
     y: 0,
     zIndex: 2,
+    velocityX: 0,
+    velocityY: 0,
   },
   {
     id: 3,
@@ -21,33 +26,43 @@ export const TRINKETSDB: Trinket[] = [
     x: 0,
     y: 0,
     zIndex: 3,
+    velocityX: 0,
+    velocityY: 0,
   },
-    {
+  {
     id: 4,
     image: '/img/thank you bag.png',
     x: 0,
     y: 0,
     zIndex: 4,
+    velocityX: 0,
+    velocityY: 0,
   },
-    {
+  {
     id: 5,
     image: '/img/dino.png',
     x: 0,
     y: 0,
     zIndex: 5,
+    velocityX: 0,
+    velocityY: 0,
   },
-     {
+  {
     id: 6,
     image: '/img/angel.PNG',
     x: 0,
     y: 0,
     zIndex: 6,
+    velocityX: 0,
+    velocityY: 0,
   },
-     {
+  {
     id: 7,
     image: '/img/two horses.PNG',
     x: 0,
     y: 0,
     zIndex: 7,
+    velocityX: 0,
+    velocityY: 0,
   },
 ];

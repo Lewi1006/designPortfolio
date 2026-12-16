@@ -18,6 +18,10 @@ export class TrinketService {
   dragOffsetX = 0;
   dragOffsetY = 0;
 
+  // animation
+  animationFrameId = 0;
+  friction = 0.995;
+
   // gets dimension values passed into from landing comp,
   // which meassures the trinketArea
   setRandomPositions(width: number, height: number, left: number, top: number) {
@@ -38,6 +42,7 @@ export class TrinketService {
     if (this.imageDimensions().length === TRINKETSDB.length) {
       console.log('All images loaded!');
       this.randomizePositions();
+      this.startAnimation();
     }
   }
 
@@ -126,7 +131,58 @@ export class TrinketService {
     );
   }
 
-  endDragging(id:number){
+  endDragging(id: number) {
     console.log('Trinket released:', id);
+  }
+
+  // animation
+
+  startAnimation() {
+    const animate = () => {
+      this.moveTrinkets();
+        this.checkBoundaries();
+
+      this.animationFrameId = requestAnimationFrame(animate);
+    };
+
+    this.animationFrameId = requestAnimationFrame(animate);
+  }
+
+  stopAnimation() {
+    cancelAnimationFrame(this.animationFrameId);
+  }
+
+  moveTrinkets() {
+    this.trinkets.update((trinkets) =>
+      trinkets.map((trinket) => ({
+        ...trinket,
+        x: trinket.x + trinket.velocityX,
+        y: trinket.y + trinket.velocityY,
+      })),
+    );
+  }
+
+  checkBoundaries() {
+    this.trinkets.update((trinkets) =>
+      trinkets.map((trinket) => {
+        const dimensions = this.imageDimensions().find((image) => image.id === trinket.id);
+
+        if (!dimensions) return trinket;
+
+        let { x, y, velocityX, velocityY } = trinket;
+
+        // Left and right walls
+        if (x <= 0 || x + dimensions.width >= this.trinketAreaWidth) {
+          velocityX = -velocityX;
+        }
+
+        // Top and bottom walls
+        if (y <= 0 || y + dimensions.height >= this.trinketAreaHeight) {
+          velocityY = -velocityY;
+        }
+
+        return { ...trinket, velocityX, velocityY };
+      }),
+    );
   }
 }

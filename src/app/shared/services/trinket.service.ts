@@ -28,7 +28,10 @@ export class TrinketService {
 
   // animation
   animationFrameId = 0;
-  friction = 0.995;
+  friction = 0.998;
+
+  // Stores pairs of trinkets that are currently colliding.
+  activeCollisions = new Set<string>();
 
   // gets dimension values passed into from landing comp,
   // which meassures the trinketArea
@@ -37,6 +40,19 @@ export class TrinketService {
     this.trinketAreaHeight = height;
     this.trinketAreaLeft = left;
     this.trinketAreaTop = top;
+
+    this.randomizeVelocity();
+  }
+
+  // set random velocity
+  randomizeVelocity() {
+    this.trinkets.update((trinkets) =>
+      trinkets.map((trinket) => ({
+        ...trinket,
+        velocityX: Math.random() * 1 - 0.5,
+        velocityY: Math.random() * 1 - 0.5,
+      })),
+    );
   }
 
   // gets dimensions of each trinket
@@ -167,6 +183,8 @@ export class TrinketService {
         ...trinket,
         x: trinket.x + trinket.velocityX,
         y: trinket.y + trinket.velocityY,
+        velocityX: trinket.velocityX * this.friction,
+        velocityY: trinket.velocityY * this.friction,
       })),
     );
   }
@@ -345,6 +363,7 @@ export class TrinketService {
 
     if (!dataA || !dataB) return false;
 
+    // Check whether their bounding rectangles overlap.
     const overlap = this.getOverlapArea(
       dataA.trinket,
       dataA.dimensions,
@@ -352,28 +371,128 @@ export class TrinketService {
       dataB.dimensions,
     );
 
-    if (!overlap) return false;
+    // If their rectangles don't overlap, remove this pair from active collisions.
+    const pairKey = `${Math.min(idA, idB)}-${Math.max(idA, idB)}`;
 
-    return this.checkPixelOverlap(dataA, dataB, overlap.horizontal, overlap.vertical);
+    if (!overlap) {
+      this.activeCollisions.delete(pairKey);
+      return false;
+    }
+
+    // Check whether the pixel masks overlap.
+    const collision = this.checkPixelOverlap(dataA, dataB, overlap.horizontal, overlap.vertical);
+
+    if (!collision) {
+      // They no longer collide, so the pair can trigger a new response later.
+      this.activeCollisions.delete(pairKey);
+      return false;
+    }
+
+    // Only calculate the response when a new collision starts.
+    if (!this.activeCollisions.has(pairKey)) {
+      this.calculateCollisionResponse(idA, idB);
+      this.activeCollisions.add(pairKey);
+    }
+
+    return true;
   }
 
+  
   // Checks all possible pairs of trinkets.
   checkAllCollisions() {
-  const trinkets = this.trinkets();
+    const trinkets = this.trinkets();
 
-  for (let i = 0; i < trinkets.length; i++) {
-    for (let j = i + 1; j < trinkets.length; j++) {
-      const collision = this.checkMaskCollision(
-        trinkets[i].id,
-        trinkets[j].id,
-      );
+    for (let i = 0; i < trinkets.length; i++) {
+      for (let j = i + 1; j < trinkets.length; j++) {
+        const collision = this.checkMaskCollision(trinkets[i].id, trinkets[j].id);
 
-      if (collision) {
-        console.log(
-          `Collision between ${trinkets[i].id} and ${trinkets[j].id}`,
-        );
+        if (collision) {
+          console.log(`Collision between ${trinkets[i].id} and ${trinkets[j].id}`);
+        }
       }
     }
   }
-}
+
+  // Calculates the direction from the center of trinket A to the center of trinket B.
+  getCollisionNormal(
+    dataA: NonNullable<ReturnType<TrinketService['getTrinketData']>>,
+    dataB: NonNullable<ReturnType<TrinketService['getTrinketData']>>,
+  ) {
+    // Calculate the center point of trinket A.
+    const centerAX = dataA.trinket.x + dataA.dimensions.width / 2;
+    const centerAY = dataA.trinket.y + dataA.dimensions.height / 2;
+
+    // Calculate the center point of trinket B.
+    const centerBX = dataB.trinket.x + dataB.dimensions.width / 2;
+    const centerBY = dataB.trinket.y + dataB.dimensions.height / 2;
+
+    // Calculate the distance in the x and y directions between the centers.
+    const dx = centerBX - centerAX;
+    const dy = centerBY - centerAY;
+
+    // Calculate the straight-line distance between the two centers.
+    const distance = Math.sqrt(dx ** 2 + dy ** 2);
+
+    // Avoid dividing by zero if both centers are at exactly the same position.
+    if (distance === 0) return undefined;
+
+    // Normalize the direction so its length is exactly 1.
+    // This gives us the direction of the collision, independent of distance.
+    return {
+      x: dx / distance,
+      y: dy / distance,
+    };
+  }
+
+  // Calculates how two trinkets exchange momentum when they collide.
+  calculateCollisionResponse(idA: number, idB: number) {
+    // Get the data of both trinkets.
+    const dataA = this.getTrinketData(idA);
+    const dataB = this.getTrinketData(idB);
+
+    if (!dataA || !dataB) return;
+
+    // Get the direction from trinket A to trinket B.
+    const normal = this.getCollisionNormal(dataA, dataB);
+
+    if (!normal) return;
+
+    // Calculate the difference between their velocities.
+    const relativeVelocityX = dataB.trinket.velocityX - dataA.trinket.velocityX;
+
+    const relativeVelocityY = dataB.trinket.velocityY - dataA.trinket.velocityY;
+
+    // Check how quickly they are moving towards or away from each other.
+    const velocityAlongNormal = relativeVelocityX * normal.x + relativeVelocityY * normal.y;
+
+    // If they are already moving apart, don't apply another collision response.
+    if (velocityAlongNormal >= 0) return;
+
+    // For equal-mass objects, this calculates the impulse
+    // needed for a simple, elastic collision.
+    const impulse = -velocityAlongNormal;
+
+    // Update both trinkets' velocities in opposite directions.
+    this.trinkets.update((trinkets) =>
+      trinkets.map((trinket) => {
+        if (trinket.id === idA) {
+          return {
+            ...trinket,
+            velocityX: trinket.velocityX - impulse * normal.x,
+            velocityY: trinket.velocityY - impulse * normal.y,
+          };
+        }
+
+        if (trinket.id === idB) {
+          return {
+            ...trinket,
+            velocityX: trinket.velocityX + impulse * normal.x,
+            velocityY: trinket.velocityY + impulse * normal.y,
+          };
+        }
+
+        return trinket;
+      }),
+    );
+  }
 }

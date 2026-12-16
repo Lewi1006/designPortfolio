@@ -26,6 +26,8 @@ export class TrinketComp {
     clientY: number;
   }>();
 
+  pointerEnded = output<number>();
+
   isDragging = false;
 
   // event.target — gets the HTML element that triggered the event.
@@ -84,5 +86,6 @@ export class TrinketComp {
 
   onPointerUp(event: PointerEvent) {
     this.isDragging = false;
+    this.pointerEnded.emit(this.trinket()!.id);
   }
 }

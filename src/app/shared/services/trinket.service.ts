@@ -125,4 +125,8 @@ export class TrinketService {
       ),
     );
   }
+
+  endDragging(id:number){
+    console.log('Trinket released:', id);
+  }
 }

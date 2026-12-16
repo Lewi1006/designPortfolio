@@ -61,4 +61,10 @@ export class LandingComp implements AfterViewInit {
       pointerLocation.clientY,
     );
   }
+
+// forwards the released trinket's ID to the service
+  onPointerEnded(id:number){
+    this.trinketService.endDragging(id);
+
+  }
 }

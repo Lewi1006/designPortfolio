@@ -10,8 +10,9 @@
         <app-trinket-comp
           [trinket]="trinketItem"
           (imageLoaded)="onImageLoaded($event)"
-          (pointerStarted)="onPointerStarted( $event)"
+          (pointerStarted)="onPointerStarted($event)"
           (pointerMoved)="onPointerMoved($event)"
+          (pointerEnded)="onPointerEnded($event)"
         />
       }
     </div>

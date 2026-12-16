@@ -17,8 +17,6 @@ export class LandingComp implements AfterViewInit {
   trinketAreaLeft = 0;
   trinketAreaTop = 0;
 
-
-
   ngAfterViewInit() {
     this.showDimensions();
   }
@@ -51,9 +49,9 @@ export class LandingComp implements AfterViewInit {
     this.trinketService.setImageDimensions(imageDimensions);
   }
 
-  onPixelMaskCreated(pixelMask: { id: number; mask: number[] }) {
-  this.trinketService.setPixelMask(pixelMask);
-}
+  onPixelMaskCreated(pixelMask: { id: number; mask: number[]; width: number; height: number }) {
+    this.trinketService.setPixelMask(pixelMask);
+  }
 
   onPointerStarted(pointerLocation: { id: number; offsetX: number; offsetY: number }) {
     this.trinketService.setDragOffset(pointerLocation.offsetX, pointerLocation.offsetY);
@@ -68,9 +66,8 @@ export class LandingComp implements AfterViewInit {
     );
   }
 
-// forwards the released trinket's ID to the service
-  onPointerEnded(id:number){
+  // forwards the released trinket's ID to the service
+  onPointerEnded(id: number) {
     this.trinketService.endDragging(id);
-
   }
 }

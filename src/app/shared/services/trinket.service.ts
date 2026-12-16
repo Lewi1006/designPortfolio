@@ -9,7 +9,14 @@ export class TrinketService {
   trinkets = signal<Trinket[]>(TRINKETSDB);
   // imageDimensions signal contains an array with the dimensions of all images that have loaded
   imageDimensions = signal<{ id: number; width: number; height: number }[]>([]);
-  pixelMasks = signal<{ id: number; mask: number[] }[]>([]);
+  pixelMasks = signal<
+    {
+      id: number;
+      mask: number[];
+      width: number;
+      height: number;
+    }[]
+  >([]);
 
   trinketAreaWidth = 0;
   trinketAreaHeight = 0;
@@ -188,8 +195,8 @@ export class TrinketService {
   }
 
   // Stores the collision mask for each trinket.
-  setPixelMask(pixelMask: { id: number; mask: number[] }) {
+  setPixelMask(pixelMask: { id: number; mask: number[]; width: number; height: number }) {
     this.pixelMasks.update((existingMasks) => [...existingMasks, pixelMask]);
- console.log('Stored pixel masks:', this.pixelMasks());
+    console.log('Stored pixel masks:', this.pixelMasks());
   }
 }

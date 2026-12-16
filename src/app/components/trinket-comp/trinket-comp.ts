@@ -26,10 +26,12 @@ export class TrinketComp {
     clientY: number;
   }>();
 
-  pixelMaskCreated = output<{
-    id: number;
-    mask: number[];
-  }>();
+pixelMaskCreated = output<{
+  id: number;
+  mask: number[];
+  width: number;
+  height: number;
+}>();
 
   pointerEnded = output<number>();
 
@@ -68,10 +70,14 @@ export class TrinketComp {
     if (!imageData) return;
 
     const mask = this.extractAlphaMask(imageData);
+    const maskWidth = Math.ceil(imageData.width / this.maskScale);
+    const maskHeight = Math.ceil(imageData.height / this.maskScale);
 
     this.pixelMaskCreated.emit({
       id: this.trinket()!.id,
       mask: mask,
+      width: maskWidth,
+      height: maskHeight,
     });
   }
 
@@ -100,18 +106,35 @@ export class TrinketComp {
     return context.getImageData(0, 0, canvas.width, canvas.height);
   }
 
-  // Creates a mask using the transparency of each pixel.
+  // Creates a smaller mask using the transparency of each pixel block 16x 16.
   extractAlphaMask(imageData: ImageData) {
-    const pixels = imageData.data;
     const mask = [];
+    const width = Math.ceil(imageData.width / this.maskScale);
+    const height = Math.ceil(imageData.height / this.maskScale);
 
-    // Read only the alpha value of each pixel.
-    for (let i = 3; i < pixels.length; i += 4) {
-      // 1 = visible pixel, 0 = transparent pixel.
-      mask.push(pixels[i] > 0 ? 1 : 0);
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        mask.push(this.isBlockVisible(imageData, x, y));
+      }
     }
 
     return mask;
+  }
+
+  // Checks whether a block contains visible pixels.
+  isBlockVisible(imageData: ImageData, x: number, y: number) {
+    const { data, width, height } = imageData;
+
+    for (let by = 0; by < this.maskScale; by++) {
+      for (let bx = 0; bx < this.maskScale; bx++) {
+        const px = x * this.maskScale + bx;
+        const py = y * this.maskScale + by;
+
+        if (px < width && py < height && data[(py * width + px) * 4 + 3] > 0) return 1;
+      }
+    }
+
+    return 0;
   }
 
   // coordinates where the trinket was clicked

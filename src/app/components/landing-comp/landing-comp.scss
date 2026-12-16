@@ -1,11 +1,54 @@
-.landing{
-    // background-color: pink;
-    height: 100%;
-    width: 100%;
+@use '../../../../public/styles/main' as *;
+
+.landing {
+  // background-color: pink;
+  height: 100%;
+  width: 100%;
 }
 
-.trinket-area{
-    height: 100%;
-    width: 100%;
-    // background-color: black;
+.trinket-area {
+  height: 100%;
+  width: 100%;
+  // background-color: black;
+}
+
+.trinket-area.loading {
+  visibility: hidden;
+}
+
+// small pink button in the middle of the landing page
+.push-to-play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  // always above the trinkets (their zIndex grows when they get dragged)
+  z-index: 10000;
+
+  padding: 6px 14px;
+  border: 1px solid black;
+  border-radius: 999px;
+  background-color: $color-pixel-hover;
+
+  font-family: 'Departure Mono';
+  font-size: 18px;
+  cursor: $cursor-active;
+
+  // fades in after loading
+  animation: fade-in 0.6s ease-out;
+
+  &:hover {
+    background-color: black;
+    color: $color-pixel-hover;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }

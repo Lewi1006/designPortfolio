@@ -6,6 +6,7 @@ import { TRINKETSDB } from '../../data/trinkets.db';
   providedIn: 'root',
 })
 export class TrinketService {
+  // #region Properties
   trinkets = signal<Trinket[]>(TRINKETSDB);
   // imageDimensions signal contains an array with the dimensions of all images that have loaded
   imageDimensions = signal<{ id: number; width: number; height: number }[]>([]);
@@ -28,11 +29,16 @@ export class TrinketService {
 
   // animation
   animationFrameId = 0;
-  friction = 0.998;
+  friction = 0.9995;
+  restitution = 1.25;
+  maxSpeed = 5;
 
   // Stores pairs of trinkets that are currently colliding.
   activeCollisions = new Set<string>();
 
+  // #endregion
+
+  // #region methods / positioning and movement of trinkets
   // gets dimension values passed into from landing comp,
   // which meassures the trinketArea
   setRandomPositions(width: number, height: number, left: number, top: number) {
@@ -42,17 +48,6 @@ export class TrinketService {
     this.trinketAreaTop = top;
 
     this.randomizeVelocity();
-  }
-
-  // set random velocity
-  randomizeVelocity() {
-    this.trinkets.update((trinkets) =>
-      trinkets.map((trinket) => ({
-        ...trinket,
-        velocityX: Math.random() * 1 - 0.5,
-        velocityY: Math.random() * 1 - 0.5,
-      })),
-    );
   }
 
   // gets dimensions of each trinket
@@ -104,7 +99,20 @@ export class TrinketService {
     // 4. Update the signal with the new array
     this.trinkets.set(updatedTrinkets);
   }
+  // set random velocity
+  randomizeVelocity() {
+    this.trinkets.update((trinkets) =>
+      trinkets.map((trinket) => ({
+        ...trinket,
+        velocityX: Math.random() * 2 - 1,
+        velocityY: Math.random() * 2 - 1,
+      })),
+    );
+  }
 
+  // #endregion
+
+  // #region drag object
   setDragOffset(offsetX: number, offsetY: number) {
     this.dragOffsetX = offsetX;
     this.dragOffsetY = offsetY;
@@ -159,7 +167,9 @@ export class TrinketService {
     // console.log('Trinket released:', id);
   }
 
-  // animation
+  // #endregion
+
+  // #region animation
 
   startAnimation() {
     const animate = () => {
@@ -198,21 +208,36 @@ export class TrinketService {
 
         let { x, y, velocityX, velocityY } = trinket;
 
-        // Left and right walls
-        if (x <= 0 || x + dimensions.width >= this.trinketAreaWidth) {
-          velocityX = -velocityX;
+        // Left boundary
+        if (x < 0) {
+          x = 0;
+          velocityX = Math.abs(velocityX);
         }
 
-        // Top and bottom walls
-        if (y <= 0 || y + dimensions.height >= this.trinketAreaHeight) {
-          velocityY = -velocityY;
+        // Right boundary
+        if (x + dimensions.width > this.trinketAreaWidth) {
+          x = this.trinketAreaWidth - dimensions.width;
+          velocityX = -Math.abs(velocityX);
         }
 
-        return { ...trinket, velocityX, velocityY };
+        // Top boundary
+        if (y < 0) {
+          y = 0;
+          velocityY = Math.abs(velocityY);
+        }
+
+        // Bottom boundary
+        if (y + dimensions.height > this.trinketAreaHeight) {
+          y = this.trinketAreaHeight - dimensions.height;
+          velocityY = -Math.abs(velocityY);
+        }
+
+        return { ...trinket, x, y, velocityX, velocityY };
       }),
     );
   }
 
+  // #region mask for collision
   // Stores the collision mask for each trinket.
   setPixelMask(pixelMask: { id: number; mask: number[]; width: number; height: number }) {
     this.pixelMasks.update((existingMasks) => [...existingMasks, pixelMask]);
@@ -240,27 +265,6 @@ export class TrinketService {
     };
   }
 
-  getHorizontalOverlap(xA: number, widthA: number, xB: number, widthB: number) {
-    return {
-      left: Math.max(xA, xB),
-      right: Math.min(xA + widthA, xB + widthB),
-    };
-  }
-
-  getVerticalOverlap(yA: number, heightA: number, yB: number, heightB: number) {
-    return {
-      top: Math.max(yA, yB),
-      bottom: Math.min(yA + heightA, yB + heightB),
-    };
-  }
-
-  hasRectangleOverlap(
-    horizontal: { left: number; right: number },
-    vertical: { top: number; bottom: number },
-  ) {
-    return horizontal.right > horizontal.left && vertical.bottom > vertical.top;
-  }
-
   getTrinketData(id: number) {
     const trinket = this.trinkets().find((item) => item.id === id);
     const dimensions = this.imageDimensions().find((item) => item.id === id);
@@ -273,80 +277,60 @@ export class TrinketService {
     return { trinket, dimensions, mask };
   }
 
-  getOverlapArea(
-    trinketA: Trinket,
-    dimensionsA: { width: number; height: number },
-    trinketB: Trinket,
-    dimensionsB: { width: number; height: number },
-  ) {
-    const horizontal = this.getHorizontalOverlap(
-      trinketA.x,
+  checkPixelOverlap(dataA: any, dataB: any) {
+    const { trinket: trinketA, dimensions: dimensionsA, mask: maskA } = dataA;
+    const { trinket: trinketB, dimensions: dimensionsB, mask: maskB } = dataB;
+
+    // Find the area where the two image rectangles overlap.
+    const left = Math.max(trinketA.x, trinketB.x);
+    const right = Math.min(trinketA.x + dimensionsA.width, trinketB.x + dimensionsB.width);
+
+    const top = Math.max(trinketA.y, trinketB.y);
+    const bottom = Math.min(trinketA.y + dimensionsA.height, trinketB.y + dimensionsB.height);
+
+    // No overlap means no possible collision.
+    if (right <= left || bottom <= top) return false;
+
+    // Find the size of one mask cell in screen pixels.
+    const cellA = this.getMaskCellSize(
       dimensionsA.width,
-      trinketB.x,
-      dimensionsB.width,
-    );
-
-    const vertical = this.getVerticalOverlap(
-      trinketA.y,
       dimensionsA.height,
-      trinketB.y,
+      maskA.width,
+      maskA.height,
+    );
+
+    const cellB = this.getMaskCellSize(
+      dimensionsB.width,
       dimensionsB.height,
+      maskB.width,
+      maskB.height,
     );
 
-    if (!this.hasRectangleOverlap(horizontal, vertical)) {
-      return undefined;
-    }
+    const stepX = Math.min(cellA.cellWidth, cellB.cellWidth);
+    const stepY = Math.min(cellA.cellHeight, cellB.cellHeight);
 
-    return { horizontal, vertical };
-  }
+    // Check points inside the overlapping area against both masks.
+    for (let y = top; y < bottom; y += stepY) {
+      for (let x = left; x < right; x += stepX) {
+        const indexA = this.getMaskIndex(
+          Math.floor((x - trinketA.x) / cellA.cellWidth),
+          Math.floor((y - trinketA.y) / cellA.cellHeight),
+          maskA.width,
+          maskA.height,
+        );
 
-  checkPixelOverlap(
-    dataA: NonNullable<ReturnType<TrinketService['getTrinketData']>>,
-    dataB: NonNullable<ReturnType<TrinketService['getTrinketData']>>,
-    horizontal: { left: number; right: number },
-    vertical: { top: number; bottom: number },
-  ) {
-    const cellSizeA = this.getMaskCellSize(
-      dataA.dimensions.width,
-      dataA.dimensions.height,
-      dataA.mask.width,
-      dataA.mask.height,
-    );
-
-    const cellSizeB = this.getMaskCellSize(
-      dataB.dimensions.width,
-      dataB.dimensions.height,
-      dataB.mask.width,
-      dataB.mask.height,
-    );
-
-    const overlapWidth = horizontal.right - horizontal.left;
-    const overlapHeight = vertical.bottom - vertical.top;
-
-    const startAX = horizontal.left - dataA.trinket.x;
-    const startAY = vertical.top - dataA.trinket.y;
-    const startBX = horizontal.left - dataB.trinket.x;
-    const startBY = vertical.top - dataB.trinket.y;
-
-    const stepX = Math.min(cellSizeA.cellWidth, cellSizeB.cellWidth);
-    const stepY = Math.min(cellSizeA.cellHeight, cellSizeB.cellHeight);
-
-    for (let y = 0; y < overlapHeight; y += stepY) {
-      for (let x = 0; x < overlapWidth; x += stepX) {
-        const maskAX = Math.floor((startAX + x) / cellSizeA.cellWidth);
-        const maskAY = Math.floor((startAY + y) / cellSizeA.cellHeight);
-
-        const maskBX = Math.floor((startBX + x) / cellSizeB.cellWidth);
-        const maskBY = Math.floor((startBY + y) / cellSizeB.cellHeight);
-
-        const indexA = this.getMaskIndex(maskAX, maskAY, dataA.mask.width, dataA.mask.height);
-        const indexB = this.getMaskIndex(maskBX, maskBY, dataB.mask.width, dataB.mask.height);
+        const indexB = this.getMaskIndex(
+          Math.floor((x - trinketB.x) / cellB.cellWidth),
+          Math.floor((y - trinketB.y) / cellB.cellHeight),
+          maskB.width,
+          maskB.height,
+        );
 
         if (
           indexA !== -1 &&
           indexB !== -1 &&
-          dataA.mask.mask[indexA] === 1 &&
-          dataB.mask.mask[indexB] === 1
+          maskA.mask[indexA] === 1 &&
+          maskB.mask[indexB] === 1
         ) {
           return true;
         }
@@ -363,24 +347,10 @@ export class TrinketService {
 
     if (!dataA || !dataB) return false;
 
-    // Check whether their bounding rectangles overlap.
-    const overlap = this.getOverlapArea(
-      dataA.trinket,
-      dataA.dimensions,
-      dataB.trinket,
-      dataB.dimensions,
-    );
-
-    // If their rectangles don't overlap, remove this pair from active collisions.
     const pairKey = `${Math.min(idA, idB)}-${Math.max(idA, idB)}`;
 
-    if (!overlap) {
-      this.activeCollisions.delete(pairKey);
-      return false;
-    }
-
     // Check whether the pixel masks overlap.
-    const collision = this.checkPixelOverlap(dataA, dataB, overlap.horizontal, overlap.vertical);
+    const collision = this.checkPixelOverlap(dataA, dataB);
 
     if (!collision) {
       // They no longer collide, so the pair can trigger a new response later.
@@ -390,14 +360,15 @@ export class TrinketService {
 
     // Only calculate the response when a new collision starts.
     if (!this.activeCollisions.has(pairKey)) {
-      this.calculateCollisionResponse(idA, idB);
+      this.calculateCollisionResponse(dataA, dataB);
       this.activeCollisions.add(pairKey);
     }
+
+    this.separateTrinkets(dataA, dataB);
 
     return true;
   }
 
-  
   // Checks all possible pairs of trinkets.
   checkAllCollisions() {
     const trinkets = this.trinkets();
@@ -444,50 +415,62 @@ export class TrinketService {
     };
   }
 
-  // Calculates how two trinkets exchange momentum when they collide.
-  calculateCollisionResponse(idA: number, idB: number) {
-    // Get the data of both trinkets.
-    const dataA = this.getTrinketData(idA);
-    const dataB = this.getTrinketData(idB);
+  calculateCollisionResponse(dataA: any, dataB: any) {
+  const normal = this.getCollisionNormal(dataA, dataB);
+  if (!normal) return;
 
-    if (!dataA || !dataB) return;
+  const relativeVelocityX = dataB.trinket.velocityX - dataA.trinket.velocityX;
+  const relativeVelocityY = dataB.trinket.velocityY - dataA.trinket.velocityY;
 
-    // Get the direction from trinket A to trinket B.
+  const velocityAlongNormal = relativeVelocityX * normal.x + relativeVelocityY * normal.y;
+
+  if (velocityAlongNormal > 0) return;
+
+  const impulse = -velocityAlongNormal * this.restitution;
+
+  this.trinkets.update((trinkets) =>
+    trinkets.map((trinket) => {
+      if (trinket.id === dataA.trinket.id || trinket.id === dataB.trinket.id) {
+        const direction = trinket.id === dataA.trinket.id ? -1 : 1;
+
+        let velocityX = trinket.velocityX + direction * impulse * normal.x;
+        let velocityY = trinket.velocityY + direction * impulse * normal.y;
+
+        const speed = Math.sqrt(velocityX ** 2 + velocityY ** 2);
+
+        if (speed > this.maxSpeed) {
+          velocityX = (velocityX / speed) * this.maxSpeed;
+          velocityY = (velocityY / speed) * this.maxSpeed;
+        }
+
+        return { ...trinket, velocityX, velocityY };
+      }
+
+      return trinket;
+    }),
+  );
+}
+
+  separateTrinkets(dataA: any, dataB: any) {
     const normal = this.getCollisionNormal(dataA, dataB);
 
     if (!normal) return;
 
-    // Calculate the difference between their velocities.
-    const relativeVelocityX = dataB.trinket.velocityX - dataA.trinket.velocityX;
-
-    const relativeVelocityY = dataB.trinket.velocityY - dataA.trinket.velocityY;
-
-    // Check how quickly they are moving towards or away from each other.
-    const velocityAlongNormal = relativeVelocityX * normal.x + relativeVelocityY * normal.y;
-
-    // If they are already moving apart, don't apply another collision response.
-    if (velocityAlongNormal >= 0) return;
-
-    // For equal-mass objects, this calculates the impulse
-    // needed for a simple, elastic collision.
-    const impulse = -velocityAlongNormal;
-
-    // Update both trinkets' velocities in opposite directions.
     this.trinkets.update((trinkets) =>
       trinkets.map((trinket) => {
-        if (trinket.id === idA) {
+        if (trinket.id === dataA.trinket.id) {
           return {
             ...trinket,
-            velocityX: trinket.velocityX - impulse * normal.x,
-            velocityY: trinket.velocityY - impulse * normal.y,
+            x: trinket.x - normal.x * 3,
+            y: trinket.y - normal.y * 3,
           };
         }
 
-        if (trinket.id === idB) {
+        if (trinket.id === dataB.trinket.id) {
           return {
             ...trinket,
-            velocityX: trinket.velocityX + impulse * normal.x,
-            velocityY: trinket.velocityY + impulse * normal.y,
+            x: trinket.x + normal.x * 3,
+            y: trinket.y + normal.y * 3,
           };
         }
 
@@ -495,4 +478,6 @@ export class TrinketService {
       }),
     );
   }
+
+  // #endregion
 }

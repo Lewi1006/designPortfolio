@@ -11,6 +11,10 @@ export class Footer {
   constructor(private router: Router) {}
 
   isAboutPage() {
-  return this.router.url.startsWith('/about');
-}
+    return (
+      this.router.url.startsWith('/about') ||
+      this.router.url.startsWith('/impressum') ||
+      this.router.url.startsWith('/privacy-policy')
+    );
+  }
 }

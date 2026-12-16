@@ -27,6 +27,8 @@ export class TrinketService {
   dragOffsetX = 0;
   dragOffsetY = 0;
 
+  draggingId: number | null = null;
+
   // animation
   animationFrameId = 0;
   friction = 0.9995;
@@ -113,10 +115,11 @@ export class TrinketService {
   // #endregion
 
   // #region drag object
-  setDragOffset(offsetX: number, offsetY: number) {
-    this.dragOffsetX = offsetX;
-    this.dragOffsetY = offsetY;
-  }
+setDragOffset(id: number, offsetX: number, offsetY: number) {
+  this.draggingId = id;
+  this.dragOffsetX = offsetX;
+  this.dragOffsetY = offsetY;
+}
 
   dragTrinket(id: number, clientX: number, clientY: number) {
     // find the dimensions of the trinket image
@@ -164,7 +167,7 @@ export class TrinketService {
   }
 
   endDragging(id: number) {
-    // console.log('Trinket released:', id);
+     this.draggingId = null;
   }
 
   // #endregion
@@ -187,17 +190,23 @@ export class TrinketService {
     cancelAnimationFrame(this.animationFrameId);
   }
 
-  moveTrinkets() {
-    this.trinkets.update((trinkets) =>
-      trinkets.map((trinket) => ({
+moveTrinkets() {
+  this.trinkets.update((trinkets) =>
+    trinkets.map((trinket) => {
+      if (trinket.id === this.draggingId) {
+        return trinket;
+      }
+
+      return {
         ...trinket,
         x: trinket.x + trinket.velocityX,
         y: trinket.y + trinket.velocityY,
         velocityX: trinket.velocityX * this.friction,
         velocityY: trinket.velocityY * this.friction,
-      })),
-    );
-  }
+      };
+    }),
+  );
+}
 
   checkBoundaries() {
     this.trinkets.update((trinkets) =>

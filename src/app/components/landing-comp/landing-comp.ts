@@ -54,7 +54,11 @@ export class LandingComp implements AfterViewInit {
   }
 
   onPointerStarted(pointerLocation: { id: number; offsetX: number; offsetY: number }) {
-    this.trinketService.setDragOffset(pointerLocation.offsetX, pointerLocation.offsetY);
+    this.trinketService.setDragOffset(
+      pointerLocation.id,
+      pointerLocation.offsetX,
+      pointerLocation.offsetY,
+    );
     this.trinketService.bringToFront(pointerLocation.id);
   }
 

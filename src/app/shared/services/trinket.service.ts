@@ -48,7 +48,7 @@ export class TrinketService {
     this.imageDimensions.update((existingDimensions) => [...existingDimensions, imageDimensions]);
 
     if (this.imageDimensions().length === TRINKETSDB.length) {
-      console.log('All images loaded!');
+      // console.log('All images loaded!');
       this.randomizePositions();
       this.startAnimation();
     }
@@ -140,7 +140,7 @@ export class TrinketService {
   }
 
   endDragging(id: number) {
-    console.log('Trinket released:', id);
+    // console.log('Trinket released:', id);
   }
 
   // animation
@@ -148,6 +148,7 @@ export class TrinketService {
   startAnimation() {
     const animate = () => {
       this.moveTrinkets();
+      this.checkAllCollisions();
       this.checkBoundaries();
 
       this.animationFrameId = requestAnimationFrame(animate);
@@ -197,6 +198,182 @@ export class TrinketService {
   // Stores the collision mask for each trinket.
   setPixelMask(pixelMask: { id: number; mask: number[]; width: number; height: number }) {
     this.pixelMasks.update((existingMasks) => [...existingMasks, pixelMask]);
-    console.log('Stored pixel masks:', this.pixelMasks());
+    // console.log('Stored pixel masks:', this.pixelMasks());
   }
+
+  // Converts x/y coordinates into an index in the one-dimensional mask array.
+  getMaskIndex(x: number, y: number, maskWidth: number, maskHeight: number) {
+    if (x < 0 || x >= maskWidth || y < 0 || y >= maskHeight) {
+      return -1;
+    }
+
+    return y * maskWidth + x;
+  }
+
+  getMaskCellSize(
+    displayWidth: number,
+    displayHeight: number,
+    maskWidth: number,
+    maskHeight: number,
+  ) {
+    return {
+      cellWidth: displayWidth / maskWidth,
+      cellHeight: displayHeight / maskHeight,
+    };
+  }
+
+  getHorizontalOverlap(xA: number, widthA: number, xB: number, widthB: number) {
+    return {
+      left: Math.max(xA, xB),
+      right: Math.min(xA + widthA, xB + widthB),
+    };
+  }
+
+  getVerticalOverlap(yA: number, heightA: number, yB: number, heightB: number) {
+    return {
+      top: Math.max(yA, yB),
+      bottom: Math.min(yA + heightA, yB + heightB),
+    };
+  }
+
+  hasRectangleOverlap(
+    horizontal: { left: number; right: number },
+    vertical: { top: number; bottom: number },
+  ) {
+    return horizontal.right > horizontal.left && vertical.bottom > vertical.top;
+  }
+
+  getTrinketData(id: number) {
+    const trinket = this.trinkets().find((item) => item.id === id);
+    const dimensions = this.imageDimensions().find((item) => item.id === id);
+    const mask = this.pixelMasks().find((item) => item.id === id);
+
+    if (!trinket || !dimensions || !mask) {
+      return undefined;
+    }
+
+    return { trinket, dimensions, mask };
+  }
+
+  getOverlapArea(
+    trinketA: Trinket,
+    dimensionsA: { width: number; height: number },
+    trinketB: Trinket,
+    dimensionsB: { width: number; height: number },
+  ) {
+    const horizontal = this.getHorizontalOverlap(
+      trinketA.x,
+      dimensionsA.width,
+      trinketB.x,
+      dimensionsB.width,
+    );
+
+    const vertical = this.getVerticalOverlap(
+      trinketA.y,
+      dimensionsA.height,
+      trinketB.y,
+      dimensionsB.height,
+    );
+
+    if (!this.hasRectangleOverlap(horizontal, vertical)) {
+      return undefined;
+    }
+
+    return { horizontal, vertical };
+  }
+
+  checkPixelOverlap(
+    dataA: NonNullable<ReturnType<TrinketService['getTrinketData']>>,
+    dataB: NonNullable<ReturnType<TrinketService['getTrinketData']>>,
+    horizontal: { left: number; right: number },
+    vertical: { top: number; bottom: number },
+  ) {
+    const cellSizeA = this.getMaskCellSize(
+      dataA.dimensions.width,
+      dataA.dimensions.height,
+      dataA.mask.width,
+      dataA.mask.height,
+    );
+
+    const cellSizeB = this.getMaskCellSize(
+      dataB.dimensions.width,
+      dataB.dimensions.height,
+      dataB.mask.width,
+      dataB.mask.height,
+    );
+
+    const overlapWidth = horizontal.right - horizontal.left;
+    const overlapHeight = vertical.bottom - vertical.top;
+
+    const startAX = horizontal.left - dataA.trinket.x;
+    const startAY = vertical.top - dataA.trinket.y;
+    const startBX = horizontal.left - dataB.trinket.x;
+    const startBY = vertical.top - dataB.trinket.y;
+
+    const stepX = Math.min(cellSizeA.cellWidth, cellSizeB.cellWidth);
+    const stepY = Math.min(cellSizeA.cellHeight, cellSizeB.cellHeight);
+
+    for (let y = 0; y < overlapHeight; y += stepY) {
+      for (let x = 0; x < overlapWidth; x += stepX) {
+        const maskAX = Math.floor((startAX + x) / cellSizeA.cellWidth);
+        const maskAY = Math.floor((startAY + y) / cellSizeA.cellHeight);
+
+        const maskBX = Math.floor((startBX + x) / cellSizeB.cellWidth);
+        const maskBY = Math.floor((startBY + y) / cellSizeB.cellHeight);
+
+        const indexA = this.getMaskIndex(maskAX, maskAY, dataA.mask.width, dataA.mask.height);
+        const indexB = this.getMaskIndex(maskBX, maskBY, dataB.mask.width, dataB.mask.height);
+
+        if (
+          indexA !== -1 &&
+          indexB !== -1 &&
+          dataA.mask.mask[indexA] === 1 &&
+          dataB.mask.mask[indexB] === 1
+        ) {
+          return true;
+        }
+      }
+    }
+
+    return false;
+  }
+
+  // Checks whether two specific trinkets collide.
+  checkMaskCollision(idA: number, idB: number) {
+    const dataA = this.getTrinketData(idA);
+    const dataB = this.getTrinketData(idB);
+
+    if (!dataA || !dataB) return false;
+
+    const overlap = this.getOverlapArea(
+      dataA.trinket,
+      dataA.dimensions,
+      dataB.trinket,
+      dataB.dimensions,
+    );
+
+    if (!overlap) return false;
+
+    return this.checkPixelOverlap(dataA, dataB, overlap.horizontal, overlap.vertical);
+  }
+
+  // Checks all possible pairs of trinkets.
+  checkAllCollisions() {
+  const trinkets = this.trinkets();
+
+  for (let i = 0; i < trinkets.length; i++) {
+    for (let j = i + 1; j < trinkets.length; j++) {
+      const collision = this.checkMaskCollision(
+        trinkets[i].id,
+        trinkets[j].id,
+      );
+
+      if (collision) {
+        console.log(
+          `Collision between ${trinkets[i].id} and ${trinkets[j].id}`,
+        );
+      }
+    }
+  }
+}
 }

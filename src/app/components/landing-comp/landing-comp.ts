@@ -33,7 +33,7 @@ export class LandingComp implements AfterViewInit {
     this.trinketAreaLeft = rect.left;
     this.trinketAreaTop = rect.top;
 
-    console.log(this.trinketAreaWidth, this.trinketAreaHeight);
+    // console.log(this.trinketAreaWidth, this.trinketAreaHeight);
     // passes the dimensions to the service so trinkets can get random positions
     this.trinketService.setRandomPositions(
       this.trinketAreaWidth,
@@ -44,7 +44,7 @@ export class LandingComp implements AfterViewInit {
   }
 
   onImageLoaded(imageDimensions: { id: number; width: number; height: number }) {
-    console.log('Dimensions:', imageDimensions);
+    // console.log('Dimensions:', imageDimensions);
 
     this.trinketService.setImageDimensions(imageDimensions);
   }

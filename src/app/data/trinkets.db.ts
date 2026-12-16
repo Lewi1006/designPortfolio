@@ -8,8 +8,8 @@ export const TRINKETSDB: Trinket[] = [
     x: 0,
     y: 0,
     zIndex: 1,
-    velocityX: 2,
-    velocityY: 1,
+    velocityX: 0,
+    velocityY: 0,
   },
   {
     id: 2,

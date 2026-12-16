@@ -157,7 +157,7 @@ pixelMaskCreated = output<{
       offsetY: offsetY,
     });
 
-    console.log('Grab position:', offsetX, offsetY);
+    // console.log('Grab position:', offsetX, offsetY);
   }
 
   // coordinates of where the pointer moves
@@ -170,7 +170,7 @@ pixelMaskCreated = output<{
       clientY: event.clientY,
     });
 
-    console.log(event.clientX, event.clientY);
+    // console.log(event.clientX, event.clientY);
   }
 
   onPointerUp(event: PointerEvent) {

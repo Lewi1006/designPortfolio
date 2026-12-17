@@ -1,19 +1,21 @@
 @if (pixelWords().length) {
   <span class="visually-hidden">{{ text() }}</span>
 
-  @for (word of pixelWords(); track $index) {
-    <svg
-      class="pixel-text"
-      [attr.viewBox]="'0 0 ' + word.width + ' ' + word.height"
-      [style.width.em]="word.width / fontPixelSize"
-      aria-hidden="true"
-      focusable="false"
-      (pointermove)="onPointerMove($event)"
-      (pointerleave)="onPointerLeave()"
-    >
-      @for (pixel of word.pixels; track $index) {
-        <rect [attr.x]="pixel.x" [attr.y]="pixel.y" width="1" height="1" />
-      }
-    </svg>
-  }
+  <span class="pixel-container">
+    @for (word of pixelWords(); track $index) {
+      <svg
+        class="pixel-text"
+        [attr.viewBox]="'0 0 ' + word.width + ' ' + word.height"
+        [style.width.em]="word.width / fontPixelSize"
+        aria-hidden="true"
+        focusable="false"
+        (pointermove)="onPointerMove($event)"
+        (pointerleave)="onPointerLeave()"
+      >
+        @for (pixel of word.pixels; track $index) {
+          <rect [attr.x]="pixel.x" [attr.y]="pixel.y" width="1" height="1" />
+        }
+      </svg>
+    }
+  </span>
 }

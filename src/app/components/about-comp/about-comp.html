@@ -1,37 +1,136 @@
 <section class="about">
   <div class="content">
-    <div class="layout-wrapper">
-      <div class="img-container">
-        <img class="about-bg" src="/img/about-bg.jpg" />
-        <img class="about-me" src="/img/Leonie Wind.jpg" alt="/" />
-      </div>
+    @if (!showCv()) {
+      <div class="layout-wrapper">
+        <div class="img-container">
+          <img class="about-bg" src="/img/about-bg.jpg" />
+          <img class="about-me" src="/img/Leonie Wind.jpg" alt="/" />
+        </div>
 
-      <div class="text-container">
-        <p>this is a text about me</p>
-        <p>
-          Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor
-          invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et
-          accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata
-          sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing
-          elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed
-          diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd
-          gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit
-          amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et
-          dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores
-          et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit
-          amet. Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie
-          consequat, vel illum dolore eu feugiat nulla facilisis at vero eros et accumsan et iusto
-          odio dignissim qui blandit praesent luptatum zzril delenit augue duis dolore te feugait
-          nulla facilisi. Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy
-          nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat. Ut wisi enim ad
-          minim veniam, quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip ex
-          ea commodo consequat. Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse
-          molestie consequat, vel illum dolore eu feugiat nulla facilisis at vero eros et accumsan
-          et iusto odio dignissim qui blandit praesent luptatum zzril delenit augue duis dolore te
-          feugait nulla facilisi. Nam liber tempor cum soluta nobis eleifend option congue nihil
-          imperdiet doming id quod mazim placerat facer possim assum. Lorem
-        </p>
+        <div class="text-container">
+          <p>this is a text about me</p>
+          <p>
+            Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor
+            invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et
+            accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata
+            sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur
+            sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna
+            aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea
+            rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit
+            amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod
+            tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos
+            et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata
+            sanctus est Lorem ipsum dolor sit amet. Duis autem vel eum iriure dolor in hendrerit in
+            vulputate velit esse molestie consequat, vel illum dolore eu feugiat nulla facilisis at
+            vero eros et accumsan et iusto odio dignissim qui blandit praesent luptatum zzril
+            delenit augue duis dolore te feugait nulla facilisi. Lorem ipsum dolor sit amet,
+            consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore
+            magna aliquam erat volutpat. Ut wisi enim ad minim veniam, quis nostrud exerci tation
+            ullamcorper suscipit lobortis nisl ut aliquip ex ea commodo consequat. Duis autem vel
+            eum iriure dolor in hendrerit in vulputate velit esse molestie consequat, vel illum
+            dolore eu feugiat nulla facilisis at vero eros et accumsan.
+          </p>
+
+          <button class="cv-button" (click)="openCv()">View CV</button>
+        </div>
       </div>
-    </div>
+    } @else {
+      <div class="layout-wrapper">
+        <div class="cv-layout">
+          <nav class="cv-navigation">
+            <button type="button" class="arrow-back" (click)="closeCv()">&#8592;</button>
+            @for (section of cvSections; track section.id) {
+              <button
+                type="button"
+                (click)="activeCvSection.set(section.id)"
+                [class.active]="activeCvSection() === section.id"
+              >
+                {{ section.label }}
+              </button>
+            }
+          </nav>
+
+          @if (activeCvSection() === CvSection.Experience) {
+            <section class="cv-section">
+              <table class="cv-table">
+                <tbody>
+                  @for (experience of cvExperience; track $index) {
+                    <tr>
+                      <td class="cv-date">{{ experience.date }}</td>
+                      <td>
+                        <p>{{ experience.title }}</p>
+
+                        @if (experience.company) {
+                          <p>{{ experience.company }}</p>
+                        }
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </section>
+          } @else if (activeCvSection() === CvSection.Skills) {
+            <section class="cv-section">
+              <div class="skills-layout">
+                @for (category of cvSkills; track category.category) {
+                  <div class="skill-category">
+                    <div class="category-title">
+                      <p>{{ category.category }}</p>
+                    </div>
+
+                    <div class="category-content">
+                      <table class="skills-table">
+                        <tbody>
+                          @for (skill of category.skills; track skill.name) {
+                            <tr>
+                              <td>{{ skill.name }}</td>
+                              <td>{{ skill.level }}</td>
+                            </tr>
+                          }
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                }
+              </div>
+
+              <p class="cv-note">* + Class B Driving License</p>
+            </section>
+          } @else if (activeCvSection() === CvSection.Education) {
+            <section class="cv-section">
+              <table class="cv-table">
+                <tbody>
+                  @for (education of cvEducation; track $index) {
+                    <tr>
+                      <td class="cv-date">{{ education.date }}</td>
+                      <td>
+                        <p>{{ education.title }}</p>
+                        <p>{{ education.description }}</p>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </section>
+          } @else if (activeCvSection() === CvSection.Projects) {
+            <section class="cv-section">
+              <table class="cv-table">
+                <tbody>
+                  @for (project of cvProject; track $index) {
+                    <tr>
+                      <td class="cv-date">{{ project.date }}</td>
+                      <td>
+                        <p>{{ project.title }}</p>
+                        <p>{{ project.description }}</p>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </section>
+          }
+        </div>
+      </div>
+    }
   </div>
 </section>

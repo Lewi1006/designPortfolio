@@ -1,1 +1,8 @@
-<p>frontend-comp works!</p>
+<section class="frontend">
+  <div class="content">
+      <app-project-list-comp
+      [projects]="frontendListService.projects()"
+      [baseRoute]="'frontend'"
+    />
+  </div>
+</section>

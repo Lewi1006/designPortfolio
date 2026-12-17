@@ -1,1 +1,18 @@
 $height-footer: 80px;
+
+
+//  color of the navigation pixels while the mouse touches them
+$color-pixel-hover: #ff69b4;
+
+
+
+// active mouse cursor over clickable things: the red horse, pointer as fallback
+// 40x40, hotspot (0 7) is the tip of the horse's nose
+$cursor-active: url('/img/red-horse-cursor.png') 0 7, pointer;
+
+// cursor on the trinkets: a pink arrow (the red horse would overlap with the trinket images)
+// hotspot (2 2) is the tip of the arrow, grab as fallback
+$cursor-trinket: url('/img/pink-cursor.svg') 2 2, grab;
+
+// normal mouse cursor everywhere else: the same pink arrow, default arrow as fallback
+$cursor-default: url('/img/pink-cursor.svg') 2 2, default;

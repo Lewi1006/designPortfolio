@@ -5,15 +5,21 @@
 
 <section class="landing">
   <div class="content">
-    <div class="trinket-area" #trinketArea>
+    <div class="trinket-area" #trinketArea [class.loading]="!trinketService.isInitialLayoutReady()">
       @for (trinketItem of trinketService.trinkets(); track trinketItem.id) {
         <app-trinket-comp
           [trinket]="trinketItem"
           (imageLoaded)="onImageLoaded($event)"
-          (pointerStarted)="onPointerStarted( $event)"
+          (pixelMaskCreated)="onPixelMaskCreated($event)"
+          (pointerStarted)="onPointerStarted($event)"
           (pointerMoved)="onPointerMoved($event)"
+          (pointerEnded)="onPointerEnded($event)"
         />
       }
     </div>
+
+    @if (!trinketService.trinketTouched()) {
+      <button class="push-to-play" type="button">Push to Play</button>
+    }
   </div>
 </section>

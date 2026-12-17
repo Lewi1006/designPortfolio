@@ -1,0 +1,204 @@
+@use '../../../../public/styles/main' as *;
+
+.project-details {
+  height: 100%;
+  width: 100%;
+  padding-top: 24px;
+}
+
+.project-wrapper {
+  @include d-flex(column, flex-start, flex-start, 100px);
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+
+  .project-info {
+    @include d-flex(row, flex-start, flex-start, 20px);
+    width: 100%;
+
+    .project-facts {
+      width: 20%;
+      height: 250px;
+      max-height: 300px;
+      @include d-flex(column, flex-start, space-between);
+
+      h1 {
+        font-size: 24px;
+        font-family: 'Departure Mono';
+        font-weight: 400;
+      }
+
+      .specifications {
+        @include d-flex(column, flex-start, flex-start, 6px);
+
+        h2 {
+          font-weight: 400;
+          font-style: italic;
+        }
+
+        p {
+          font-style: italic;
+        }
+      }
+
+      .collaborators {
+        p {
+          font-style: italic;
+        }
+      }
+    }
+
+    .description {
+       @include scrollbar();
+
+      width: 70%;
+      height: 280px;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+  }
+
+  .media {
+ @include scrollbar();
+
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+
+
+    // height: fit-content;
+    @include d-flex(column, flex-start, flex-start, 18px);
+
+    .project-images {
+      width: 100%;
+      @include d-flex(row, flex-start, flex-start, 14px);
+      flex-wrap: wrap;
+
+      img {
+        height: 100px;
+        width: auto;
+        object-fit: contain;
+      }
+    }
+
+    .project-video {
+      width: 100%;
+
+      .video-thumbnail {
+        display: inline-block;
+        cursor: pointer;
+
+        video {
+          height: 100px;
+          width: auto;
+          object-fit: contain;
+        }
+
+        .play-label {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+
+          font-size: 16px;
+          color: white;
+          background: rgba(0, 0, 0, 0.5);
+          padding: 2px 6px;
+          pointer-events: none;
+        }
+      }
+    }
+  }
+}
+
+.gallery-dialog {
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+
+  border: none;
+  padding: 0;
+  margin: 0;
+
+  background: black;
+
+  position: fixed;
+  inset: 0;
+
+  .close-button {
+    width: 100px;
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    z-index: 20;
+
+    background: none;
+    border: none;
+    padding: 10px;
+
+    color: white;
+    font-size: 14px;
+
+    cursor: pointer;
+  }
+
+  img {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+
+  video {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    max-width: 100dvw;
+    max-height: 100dvh;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .navigation-hint {
+    position: fixed;
+    transform: translate(15px, 15px);
+    pointer-events: none;
+    z-index: 10;
+
+    color: white;
+    font-size: 16px;
+  }
+
+  .navigation-button {
+    position: fixed;
+    top: 80px;
+    bottom: 0;
+    width: 200px;
+
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    z-index: 5;
+
+    &.previous {
+      left: 0;
+    }
+
+    &.next {
+      right: 0;
+    }
+  }
+}

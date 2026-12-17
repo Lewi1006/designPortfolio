@@ -1,46 +1,46 @@
 @use '../../../../public/styles/main' as *;
 
+
+
 .pixel-text {
-  // Keep the SVG words next to each other.
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.5em;
-
-  // Make the SVG height follow the surrounding font size.
+  display: inline-block;
   height: 1em;
-
-  // Keep the pixel edges sharp instead of smoothing them.
   shape-rendering: crispEdges;
 
-  svg {
-    display: block;
-    overflow: visible;
+  &:not(:last-child) {
+    margin-right: 0.5em;
   }
 
-  // Default pixel color follows the text color of the parent.
+// .pixel-text {
+//   display: inline-flex;
+//   align-items: baseline;
+//   height: 1em;
+// //   gap: 0.5em;
+//   shape-rendering: crispEdges;
+
+//   svg {
+//     display: block;
+//     overflow: visible;
+//   }
+
   rect {
     fill: currentColor;
     stroke: currentColor;
-    stroke-width: 0.25;
+    stroke-width: 0.15;
 
     // Pixels slowly fade back to their original color.
-    transition:
-      fill 2s ease-out,
-      stroke 2s ease-out;
+    transition: fill 2s ease-out, stroke 2s ease-out;
 
-    // Applied when the pointer gets close to a pixel.
+    // Pixels turn pink when inside the pointer's impact area.
     &.touched {
       fill: $color-pixel-hover;
       stroke: $color-pixel-hover;
-
-      // Remove the transition so the hover color appears immediately.
       transition: none;
     }
   }
 }
 
-// Keep the original text available to screen readers,
-// while visually hiding it.
+// Accessible text, hidden visually but available to screen readers.
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -51,3 +51,84 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// @use '../../../../public/styles/main' as *;
+
+// .pixel-text {
+//   // Keep the SVG words next to each other.
+//   display: inline-flex;
+//   align-items: baseline;
+//   gap: 0.5em;
+
+//   // Make the SVG height follow the surrounding font size.
+//   height: 1em;
+
+//   // Keep the pixel edges sharp instead of smoothing them.
+//   shape-rendering: crispEdges;
+
+//   svg {
+//     display: block;
+//     overflow: visible;
+//   }
+
+//   // Default pixel color follows the text color of the parent.
+//   rect {
+//     fill: currentColor;
+//     stroke: currentColor;
+//     stroke-width: 0.25;
+
+//     // Pixels slowly fade back to their original color.
+//     transition:
+//       fill 2s ease-out,
+//       stroke 2s ease-out;
+
+//     // Applied when the pointer gets close to a pixel.
+//     &.touched {
+//       fill: $color-pixel-hover;
+//       stroke: $color-pixel-hover;
+
+//       // Remove the transition so the hover color appears immediately.
+//       transition: none;
+//     }
+//   }
+// }
+
+// // Keep the original text available to screen readers,
+// // while visually hiding it.
+// .visually-hidden {
+//   position: absolute;
+//   width: 1px;
+//   height: 1px;
+//   margin: -1px;
+//   overflow: hidden;
+//   clip: rect(0 0 0 0);
+//   clip-path: inset(50%);
+//   white-space: nowrap;
+// }

@@ -112,7 +112,7 @@ export class PixelComp implements OnChanges {
         const alpha = data[(y * width + x) * 4 + 3];
 
         // Keep pixels that are sufficiently visible.
-        if (alpha > 128) {
+        if (alpha > 200) {
           pixels.push({ x, y });
         }
       }

@@ -11,17 +11,10 @@
     margin-right: 0.5em;
   }
 
-// .pixel-text {
-//   display: inline-flex;
-//   align-items: baseline;
-//   height: 1em;
-// //   gap: 0.5em;
-//   shape-rendering: crispEdges;
-
-//   svg {
-//     display: block;
-//     overflow: visible;
-//   }
+  svg {
+    display: block;
+    overflow: visible;
+  }
 
   rect {
     fill: currentColor;

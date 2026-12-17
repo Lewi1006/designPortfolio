@@ -1,0 +1,29 @@
+<!-- Only render the pixel text once pixel data is available. -->
+@if (pixelWords().length) {
+  <!-- Accessible version of the original text. -->
+  <span class="visually-hidden">{{ text() }}</span>
+
+  <!-- Decorative SVG version, hidden from screen readers. -->
+  <!-- Decorative SVG version, hidden from screen readers. -->
+  <span
+    class="pixel-text"
+    aria-hidden="true"
+    (pointermove)="onPointerMove($event)"
+    (pointerleave)="onPointerLeave()"
+  >
+    <!-- Each word gets its own SVG. -->
+    @for (word of pixelWords(); track $index) {
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        [attr.viewBox]="'0 0 ' + word.width + ' ' + fontPixelSize"
+        [style.width]="word.width / fontPixelSize + 'em'"
+        [style.height]="'1em'"
+      >
+        <!-- Each rectangle represents one pixel of the font. -->
+        @for (pixel of word.pixels; track $index) {
+          <rect [attr.x]="pixel.x" [attr.y]="pixel.y" width="1" height="1" />
+        }
+      </svg>
+    }
+  </span>
+}

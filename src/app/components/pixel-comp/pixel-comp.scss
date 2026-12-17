@@ -1,0 +1,54 @@
+@use '../../../../public/styles/main' as *;
+
+
+.pixel-container {
+  display: inline-flex;
+  align-items: baseline;
+  cursor: $cursor-active;
+}
+
+.pixel-text {
+  display: inline-block;
+  height: 1em;
+  cursor: $cursor-active;
+  shape-rendering: crispEdges;
+
+  &:not(:last-child) {
+    margin-right: 0.5em;
+  }
+
+  svg {
+    display: block;
+    overflow: visible;
+  }
+
+  rect {
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 0.15;
+
+    // Pixels slowly fade back to their original color.
+    transition:
+      fill 2s ease-out,
+      stroke 2s ease-out;
+
+    // Pixels turn pink when inside the pointer's impact area.
+    &.touched {
+      fill: $color-pixel-hover;
+      stroke: $color-pixel-hover;
+      transition: none;
+    }
+  }
+}
+
+// Accessible text, hidden visually but available to screen readers.
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

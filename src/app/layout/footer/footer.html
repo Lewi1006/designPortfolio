@@ -2,17 +2,39 @@
   <div class="content">
     <section class="footer">
       <div class="footer-side">
-        <a routerLink="/" (click)="resetLanding()">Leonie Wind</a>
-        <a routerLink="/about">() About</a>
+        <!-- <a routerLink="/" (click)="resetLanding()">Leonie Wind</a> -->
+         <a routerLink="/" (click)="resetLanding()">
+          <app-pixel-comp text="Leonie Wind" />
+        </a>
+        
+            <a routerLink="/about">
+          <app-pixel-comp text="() About" />
+        </a>
+        <!-- <a routerLink="/about">() About</a> -->
+
       </div>
 
       <div class="footer-side">
         @if (isAboutPage()) {
-          <a routerLink="/impressum">() Impressum</a>
-          <a routerLink="/privacy-policy">() Privacy Policy</a>
+           <a routerLink="/impressum">
+            <app-pixel-comp text="() Impressum" />
+          </a>
+
+          <a routerLink="/privacy-policy">
+            <app-pixel-comp text="() Privacy Policy" />
+          </a>
+          <!-- <a routerLink="/impressum">() Impressum</a>
+          <a routerLink="/privacy-policy">() Privacy Policy</a> -->
         } @else {
-          <a routerLink="/design">() Design</a>
-          <a routerLink="/frontend">() Frontend</a>
+            <a routerLink="/design">
+            <app-pixel-comp text="() Design" />
+          </a>
+
+          <a routerLink="/frontend">
+            <app-pixel-comp text="() Frontend" />
+          </a>
+          <!-- <a routerLink="/design">() Design</a>
+          <a routerLink="/frontend">() Frontend</a> -->
         }
       </div>
     </section>

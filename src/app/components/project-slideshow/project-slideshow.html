@@ -1,0 +1,14 @@
+
+<div class="slideshow">
+  @for (project of projects(); track project.id; let index = $index) {
+    <img
+      class="slideshow-image"
+      [class.active]="index === currentSlide()"
+      [src]="project.preview"
+      [alt]="project.title"
+      [style.transform]="
+        'translate(' + slideJitter().x + 'px, ' + slideJitter().y + 'px) rotate(' + slideJitter().rotation + 'deg)'
+      "
+    />
+  }
+</div>

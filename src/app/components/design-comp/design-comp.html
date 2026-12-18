@@ -1,32 +1,13 @@
-<!-- <section class="design">
-  <div class="content">
-      <app-project-list-comp
-      [projects]="designListService.projects()"
-      [baseRoute]="'design'"
-    />
-  </div>
-</section> -->
-
-
 <section class="design">
   <div class="content">
     <app-project-list-comp
       [projects]="designListService.projects()"
     />
 
-    <!-- Slideshow, hidden while a project is hovered -->
-    <div class="slideshow" [class.hidden]="projectList()?.hoveredProject()">
-      @for (project of designListService.projects(); track project.id; let index = $index) {
-        <img
-          class="slideshow-image"
-          [class.active]="index === currentSlide()"
-          [src]="project.preview"
-          [alt]="project.title"
-          [style.transform]="
-            'translate(' + slideJitter().x + 'px, ' + slideJitter().y + 'px) rotate(' + slideJitter().rotation + 'deg)'
-          "
-        />
-      }
-    </div>
+    <app-project-slideshow
+      [projects]="designListService.projects()"
+      [hoveredProject]="projectList()?.hoveredProject() ?? null"
+    />
+
   </div>
 </section>

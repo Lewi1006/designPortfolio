@@ -16,6 +16,10 @@
   height: min(500px, 70%);
   pointer-events: none;
 
+  &.hidden {
+  display: none;
+}
+
   .slideshow-image {
     position: absolute;
     bottom: 0;

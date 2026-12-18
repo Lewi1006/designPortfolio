@@ -4,5 +4,10 @@
       [projects]="frontendListService.projects()"
       [baseRoute]="'frontend'"
     />
+
+      <app-project-slideshow
+      [projects]="frontendListService.projects()"
+      [hoveredProject]="projectList()?.hoveredProject() ?? null"
+    />
   </div>
 </section>

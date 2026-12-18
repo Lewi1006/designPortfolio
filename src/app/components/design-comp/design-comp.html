@@ -1,8 +1,13 @@
 <section class="design">
   <div class="content">
-      <app-project-list-comp
+    <app-project-list-comp
       [projects]="designListService.projects()"
-      [baseRoute]="'design'"
     />
+
+    <app-project-slideshow
+      [projects]="designListService.projects()"
+      [hoveredProject]="projectList()?.hoveredProject() ?? null"
+    />
+
   </div>
 </section>

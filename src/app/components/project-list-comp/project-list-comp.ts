@@ -12,7 +12,8 @@ import { Project } from '../../shared/interfaces/project.interface';
 export class ProjectListComp {
   projects = input<Project[]>([]);
 
-  baseRoute = input<string>();
+  // baseRoute = input<string>();
+  baseRoute = input<string>('design');
 
   // stores the project currently being hovered over
   hoveredProject = signal<Project | null>(null);
@@ -28,4 +29,5 @@ export class ProjectListComp {
   onProjectLeave() {
     this.hoveredProject.set(null);
   }
+
 }

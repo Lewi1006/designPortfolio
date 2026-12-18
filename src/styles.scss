@@ -13,6 +13,7 @@
     font-family: 'Swansea', Arial, Helvetica, sans-serif;
     background: initial;
     border: initial;
+    cursor: $cursor-default;
 }
 
 
@@ -22,6 +23,7 @@
   padding: 0 max(calc(50% - 720px), 1rem);
   // border: black solid 1px;
 }
+
 
 
 // body{

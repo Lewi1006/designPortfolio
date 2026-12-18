@@ -4,4 +4,6 @@ export interface Trinket {
   x: number;
   y: number;
   zIndex: number;
+  velocityX: number;
+  velocityY: number;
 }

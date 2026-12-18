@@ -3,9 +3,10 @@ import { ActivatedRoute } from '@angular/router';
 import { FrontendListService } from '../../shared/services/frontend-list.service';
 import { DesignListService } from '../../shared/services/design-list.service';
 import { Project } from '../../shared/interfaces/project.interface';
+import { PixelComp } from '../pixel-comp/pixel-comp';
 
 @Component({
-  imports: [],
+  imports: [PixelComp],
   selector: 'app-project-detail-comp',
   styleUrl: './project-detail-comp.scss',
   templateUrl: './project-detail-comp.html',

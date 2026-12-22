@@ -1,1 +1,13 @@
-<p>design-comp works!</p>
+<section class="design">
+  <div class="content">
+    <app-project-list-comp
+      [projects]="designListService.projects()"
+    />
+
+    <app-project-slideshow
+      [projects]="designListService.projects()"
+      [hoveredProject]="projectList()?.hoveredProject() ?? null"
+    />
+
+  </div>
+</section>

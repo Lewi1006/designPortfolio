@@ -33,7 +33,7 @@ export class LandingComp implements AfterViewInit {
     this.trinketAreaLeft = rect.left;
     this.trinketAreaTop = rect.top;
 
-    console.log(this.trinketAreaWidth, this.trinketAreaHeight);
+    // console.log(this.trinketAreaWidth, this.trinketAreaHeight);
     // passes the dimensions to the service so trinkets can get random positions
     this.trinketService.setRandomPositions(
       this.trinketAreaWidth,
@@ -44,14 +44,24 @@ export class LandingComp implements AfterViewInit {
   }
 
   onImageLoaded(imageDimensions: { id: number; width: number; height: number }) {
-    console.log('Dimensions:', imageDimensions);
+    // console.log('Dimensions:', imageDimensions);
 
     this.trinketService.setImageDimensions(imageDimensions);
   }
 
+  onPixelMaskCreated(pixelMask: { id: number; mask: number[]; width: number; height: number }) {
+    this.trinketService.setPixelMask(pixelMask);
+  }
+
   onPointerStarted(pointerLocation: { id: number; offsetX: number; offsetY: number }) {
-    this.trinketService.setDragOffset(pointerLocation.offsetX, pointerLocation.offsetY);
+    this.trinketService.setDragOffset(
+      pointerLocation.id,
+      pointerLocation.offsetX,
+      pointerLocation.offsetY,
+    );
     this.trinketService.bringToFront(pointerLocation.id);
+
+    this.trinketService.trinketTouched.set(true);
   }
 
   onPointerMoved(pointerLocation: { id: number; clientX: number; clientY: number }) {
@@ -60,5 +70,10 @@ export class LandingComp implements AfterViewInit {
       pointerLocation.clientX,
       pointerLocation.clientY,
     );
+  }
+
+  // forwards the released trinket's ID to the service
+  onPointerEnded(id: number) {
+    this.trinketService.endDragging(id);
   }
 }

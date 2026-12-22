@@ -1,0 +1,310 @@
+@use '../../../../public/styles/main' as *;
+
+.project-details {
+  height: 100%;
+  width: 100%;
+  padding-top: 24px;
+}
+
+.project-wrapper {
+  @include d-flex(column, flex-start, flex-start, 40px);
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+
+  .project-info {
+    @include d-flex(row, flex-start, flex-start, 20px);
+    width: 100%;
+
+    .project-facts {
+      width: 20%;
+      height: 250px;
+      max-height: 300px;
+      @include d-flex(column, flex-start, space-between);
+
+      .title-row {
+        @include d-flex(row, flex-start, flex-start, 12px);
+        height: fit-content;
+
+        .arrow-back {
+          font-family: 'Departure Mono';
+          font-size: 24px;
+          font-weight: bold;
+          line-height: 1;
+          cursor: $cursor-active;
+
+          &:hover {
+            color: $color-pixel-hover;
+          }
+        }
+        h1 {
+          font-size: 24px;
+          font-family: 'Departure Mono';
+          font-weight: 400;
+        }
+      }
+
+      .specifications {
+        @include d-flex(column, flex-start, flex-start, 6px);
+
+        h2 {
+          font-weight: 400;
+          font-style: italic;
+        }
+
+        p {
+          font-style: italic;
+        }
+      }
+
+      .collaborators {
+        p {
+          font-style: italic;
+        }
+      }
+    }
+
+    .description {
+      @include scrollbar();
+
+      width: 70%;
+      height: 280px;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+  }
+
+  .media {
+    @include scrollbar();
+
+    position: relative;
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    // overflow-y: auto;
+    overflow-y: hidden;
+    overflow-x: hidden;
+
+    // height: fit-content;
+    @include d-flex(column, flex-start, flex-start, 18px);
+
+    // .project-images {
+    //   width: 100%;
+    //   @include d-flex(row, flex-start, flex-start, 14px);
+    //   flex-wrap: wrap;
+
+    //   img {
+    //     height: 100px;
+    //     width: auto;
+    //     object-fit: contain;
+    //   }
+    // }
+
+    .interaction-hint {
+      position: absolute;
+      bottom: 0px;
+      right: 0px;
+      z-index: 100;
+
+      padding: 20px 40px;
+      // border-radius: 5px;
+
+      clip-path: polygon(
+        50% 0%,
+        60% 25%,
+        85% 12%,
+        78% 38%,
+        100% 50%,
+        78% 62%,
+        85% 88%,
+        60% 75%,
+        50% 100%,
+        40% 75%,
+        15% 88%,
+        22% 62%,
+        0% 50%,
+        22% 38%,
+        15% 12%,
+        40% 25%
+      );
+
+      font-family: 'Departure Mono';
+      font-size: 12px;
+      font-style: italic;
+      background-color: $color-pixel-hover;
+      color: white;
+
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+
+      &.hidden {
+        opacity: 0;
+      }
+    }
+
+    .project-images {
+      display: contents;
+      // position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 200px;
+      overflow: hidden;
+
+      img {
+        position: absolute;
+        height: 110px;
+        width: auto;
+        object-fit: contain;
+        cursor: pointer;
+        touch-action: none;
+        user-select: none;
+      }
+    }
+    .project-video {
+      position: absolute;
+      width: fit-content;
+
+      .video-thumbnail {
+        display: inline-block;
+        cursor: pointer;
+
+        border: 2px solid $color-pixel-hover;
+        box-shadow:
+          0 0 6px $color-pixel-hover,
+          0 0 14px rgba(255, 105, 180, 0.65);
+
+        video {
+          display: block;
+          height: 110px;
+          width: auto;
+          object-fit: contain;
+        }
+
+        .play-label {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+
+          font-size: 16px;
+          color: $color-pixel-hover;
+          background: rgba(0, 0, 0, 0.5);
+          padding: 2px 6px;
+          pointer-events: none;
+        }
+      }
+    }
+  }
+}
+.gallery-dialog {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+
+  border: none;
+  padding: 0;
+  margin: 0;
+
+  background: black;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+
+  .close-button {
+    width: 100px;
+    position: fixed;
+    top: 10px;
+    right: 10px;
+    z-index: 20;
+
+    background: none;
+    border: none;
+    padding: 10px;
+
+    color: $color-pixel-hover;
+    font-size: 14px;
+    cursor: pointer;
+  }
+
+  .gallery-background {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    z-index: 0;
+
+    img {
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      max-height: none;
+      object-fit: cover;
+
+      filter: blur(25px);
+      transform: scale(1.08);
+      opacity: 0.8;
+    }
+
+    &.black-background {
+      display: none;
+    }
+  }
+
+  .gallery-image {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1;
+
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+
+  video {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    max-width: 100%;
+    max-height: 100%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .navigation-hint {
+    position: fixed;
+    transform: translate(15px, 15px);
+    pointer-events: none;
+    z-index: 10;
+
+    color: $color-pixel-hover;
+    font-size: 16px;
+  }
+
+  .navigation-button {
+    position: fixed;
+    top: 80px;
+    bottom: 0;
+    width: 200px;
+
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    z-index: 5;
+
+    &.previous {
+      left: 0;
+    }
+
+    &.next {
+      right: 0;
+    }
+  }
+}

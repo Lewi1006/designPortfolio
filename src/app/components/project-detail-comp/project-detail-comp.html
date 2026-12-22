@@ -4,9 +4,18 @@
       <div class="project-wrapper">
         <div class="project-info">
           <div class="project-facts">
-            <h1>
+            <div class="title-row">
+              <a class="arrow-back" [routerLink]="['/', category]" aria-label="Back to overview">
+                &#8592;
+              </a>
+
+              <h1>
+                <app-pixel-comp [text]="currentProject.title" />
+              </h1>
+            </div>
+            <!-- <h1>
               <app-pixel-comp [text]="currentProject.title" />
-            </h1>
+            </h1> -->
             <div class="specifications">
               @for (specification of currentProject.specifications; track specification.label) {
                 <div class="specification">
@@ -29,19 +38,48 @@
         </div>
 
         <div class="media">
+          <div class="interaction-hint" [class.hidden]="!showInteractionHint()">
+            <span>drag to move <br> click to open</span>
+          </div>
           <div class="project-images">
-            @for (image of currentProject.images; track image) {
+            @for (image of currentProject.images; track image; let i = $index) {
               <img
+                [draggable]="false"
                 [src]="image"
                 [alt]="currentProject.title"
-                (click)="openGallery($index, galleryDialog)"
+                [style.left.%]="scatteredImages()[i].x"
+                [style.top.%]="scatteredImages()[i].y"
+                [style.z-index]="scatteredImages()[i].zIndex"
+                [style.transform]="
+                  'translate(-50%, -50%) rotate(' + scatteredImages()[i].rotation + 'deg)'
+                "
+                (click)="openGallery(i, galleryDialog)"
+                (pointerdown)="startDragging($event, 'image', i)"
+                (pointermove)="dragImage($event)"
+                (pointerup)="stopDragging()"
+                (pointercancel)="stopDragging()"
               />
             }
           </div>
 
           @if (currentProject.videos) {
-            <div class="project-video">
-              <div class="video-thumbnail" (click)="openVideo(videoDialog)">
+            <div
+              class="project-video"
+              [style.left.%]="scatteredVideo()?.x"
+              [style.top.%]="scatteredVideo()?.y"
+              [style.z-index]="scatteredVideo()?.zIndex"
+            >
+              <div
+                class="video-thumbnail"
+                (click)="openVideo(videoDialog)"
+                [style.transform]="
+                  'translate(-50%, -50%) rotate(' + scatteredVideo()?.rotation + 'deg)'
+                "
+                (pointerdown)="startDragging($event, 'video')"
+                (pointermove)="dragImage($event)"
+                (pointerup)="stopDragging()"
+                (pointercancel)="stopDragging()"
+              >
                 <video preload="metadata">
                   <source [src]="currentProject.videos" type="video/mp4" />
                 </video>
@@ -67,8 +105,19 @@
         <button class="close-button" (click)="closeGallery(galleryDialog)">close</button>
 
         @if (selectedImageIndex() !== null) {
-          <img [src]="getSelectedImage(currentProject.images)" [alt]="currentProject.title" />
+          <div class="gallery-background" [class.black-background]="galleryHasBlackBackground()">
+            <img [src]="getSelectedImage(currentProject.images)" alt="" aria-hidden="true" />
+          </div>
+
+          <img
+            class="gallery-image"
+            [src]="getSelectedImage(currentProject.images)"
+            [alt]="currentProject.title"
+          />
         }
+        <!-- @if (selectedImageIndex() !== null) {
+          <img [src]="getSelectedImage(currentProject.images)" [alt]="currentProject.title" />
+        } -->
 
         @if (navigationDirection(); as direction) {
           <span

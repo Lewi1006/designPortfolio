@@ -29,6 +29,7 @@ export class ProjectDetailComp implements OnInit {
   selectedImageIndex = signal<number | null>(null);
   scatteredImages = signal<ScatteredImage[]>([]);
   scatteredVideo = signal<ScatteredImage | null>(null);
+  galleryHasBlackBackground = signal(false);
 
   cursorPosition = signal({ x: 0, y: 0 });
   navigationDirection = signal<'previous' | 'next' | null>(null);
@@ -68,6 +69,7 @@ export class ProjectDetailComp implements OnInit {
     }
 
     this.selectedImageIndex.set(index);
+    this.checkGalleryBackground(this.getSelectedImage(this.project()?.images));
     dialog.showModal();
   }
 
@@ -84,6 +86,54 @@ export class ProjectDetailComp implements OnInit {
     }
 
     return images[index];
+  }
+
+  async checkGalleryBackground(src: string) {
+    const image = new Image();
+    image.src = src;
+
+    try {
+      await image.decode();
+
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('2d');
+
+      if (!context) return;
+
+      // A small image is enough to inspect the edges.
+      canvas.width = 50;
+      canvas.height = 50;
+
+      context.drawImage(image, 0, 0, 50, 50);
+
+      const pixels = context.getImageData(0, 0, 50, 50).data;
+
+      let blackPixels = 0;
+      let edgePixels = 0;
+
+      for (let y = 0; y < 50; y++) {
+        for (let x = 0; x < 50; x++) {
+          // Only inspect pixels along the outer edges.
+          if (x < 3 || x >= 47 || y < 3 || y >= 47) {
+            const index = (y * 50 + x) * 4;
+
+            const red = pixels[index];
+            const green = pixels[index + 1];
+            const blue = pixels[index + 2];
+
+            edgePixels++;
+
+            if (red < 25 && green < 25 && blue < 25) {
+              blackPixels++;
+            }
+          }
+        }
+      }
+
+      this.galleryHasBlackBackground.set(blackPixels / edgePixels >= 0.8);
+    } catch {
+      this.galleryHasBlackBackground.set(false);
+    }
   }
 
   onDialogMouseMove(event: MouseEvent) {
@@ -117,6 +167,8 @@ export class ProjectDetailComp implements OnInit {
     } else {
       this.selectedImageIndex.set(images.length - 1);
     }
+
+    this.checkGalleryBackground(this.getSelectedImage(images));
   }
 
   showNext(images: string[] | undefined) {
@@ -129,6 +181,8 @@ export class ProjectDetailComp implements OnInit {
     } else {
       this.selectedImageIndex.set(0);
     }
+
+      this.checkGalleryBackground(this.getSelectedImage(images));
   }
 
   openVideo(dialog: HTMLDialogElement) {

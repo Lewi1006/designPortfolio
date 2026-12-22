@@ -111,8 +111,19 @@
         <button class="close-button" (click)="closeGallery(galleryDialog)">close</button>
 
         @if (selectedImageIndex() !== null) {
-          <img [src]="getSelectedImage(currentProject.images)" [alt]="currentProject.title" />
+          <div class="gallery-background"   [class.black-background]="galleryHasBlackBackground()">
+            <img [src]="getSelectedImage(currentProject.images)" alt="" aria-hidden="true" />
+          </div>
+
+          <img
+            class="gallery-image"
+            [src]="getSelectedImage(currentProject.images)"
+            [alt]="currentProject.title"
+          />
         }
+        <!-- @if (selectedImageIndex() !== null) {
+          <img [src]="getSelectedImage(currentProject.images)" [alt]="currentProject.title" />
+        } -->
 
         @if (navigationDirection(); as direction) {
           <span

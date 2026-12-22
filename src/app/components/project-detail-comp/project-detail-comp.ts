@@ -28,6 +28,7 @@ export class ProjectDetailComp implements OnInit {
   project = signal<Project | undefined>(undefined);
   selectedImageIndex = signal<number | null>(null);
   scatteredImages = signal<ScatteredImage[]>([]);
+  scatteredVideo = signal<ScatteredImage | null>(null);
 
   cursorPosition = signal({ x: 0, y: 0 });
   navigationDirection = signal<'previous' | 'next' | null>(null);
@@ -131,6 +132,11 @@ export class ProjectDetailComp implements OnInit {
   }
 
   openVideo(dialog: HTMLDialogElement) {
+    if (this.hasDragged) {
+      this.hasDragged = false;
+      return;
+    }
+
     dialog.showModal();
   }
 
@@ -153,21 +159,48 @@ export class ProjectDetailComp implements OnInit {
     }));
 
     this.scatteredImages.set(scattered);
+
+    if (this.project()?.videos?.length) {
+      this.scatteredVideo.set({
+        x: Math.random() * 80 + 10,
+        y: Math.random() * 70 + 15,
+        rotation: Math.random() * 10 - 5,
+        zIndex: images.length + 1,
+      });
+    }
   }
 
-  startDragging(event: PointerEvent, index: number) {
+  startDragging(event: PointerEvent, type: 'image' | 'video', index?: number) {
+    const element = event.currentTarget as HTMLElement;
+    const rect = element.getBoundingClientRect();
+
     this.hasDragged = false;
 
-    const image = event.target as HTMLImageElement;
-    const rect = image.getBoundingClientRect();
-
     this.dragState = {
+      type,
       index,
       offsetX: event.clientX - rect.left,
       offsetY: event.clientY - rect.top,
     };
 
-    image.setPointerCapture(event.pointerId);
+    // Find the highest z-index and bring the selected object in front
+    const highestZIndex = Math.max(
+      0,
+      ...this.scatteredImages().map((image) => image.zIndex),
+      this.scatteredVideo()?.zIndex ?? 0,
+    );
+
+    if (type === 'image') {
+      this.scatteredImages.update((images) =>
+        images.map((image, i) => (i === index ? { ...image, zIndex: highestZIndex + 1 } : image)),
+      );
+    } else {
+      this.scatteredVideo.update((video) =>
+        video ? { ...video, zIndex: highestZIndex + 1 } : null,
+      );
+    }
+
+    element.setPointerCapture(event.pointerId);
   }
 
   dragImage(event: PointerEvent) {
@@ -175,31 +208,36 @@ export class ProjectDetailComp implements OnInit {
 
     this.hasDragged = true;
 
-    const image = event.currentTarget as HTMLImageElement;
-    const container = image.parentElement;
+    const element = event.currentTarget as HTMLElement;
+    const container = element.closest('.media');
 
     if (!container) return;
 
     const containerRect = container.getBoundingClientRect();
-    const imageRect = image.getBoundingClientRect();
+    const elementRect = element.getBoundingClientRect();
 
-    // Calculate the image's new position inside the container
+    // Calculate the new position inside the container
     let left = event.clientX - containerRect.left - this.dragState.offsetX;
     let top = event.clientY - containerRect.top - this.dragState.offsetY;
 
-    // Keep the entire image inside the container
-    left = Math.max(0, Math.min(left, containerRect.width - imageRect.width));
-    top = Math.max(0, Math.min(top, containerRect.height - imageRect.height));
+    // Keep the element inside the container
+    left = Math.max(0, Math.min(left, containerRect.width - elementRect.width));
+    top = Math.max(0, Math.min(top, containerRect.height - elementRect.height));
 
-    // Convert the position to percentages (the image is positioned by its center)
-    const x = ((left + imageRect.width / 2) / containerRect.width) * 100;
-    const y = ((top + imageRect.height / 2) / containerRect.height) * 100;
+    // Convert the position to percentages
+    const x = ((left + elementRect.width / 2) / containerRect.width) * 100;
+    const y = ((top + elementRect.height / 2) / containerRect.height) * 100;
 
-    this.scatteredImages.update((images) =>
-      images.map((item, index) => (index === this.dragState!.index ? { ...item, x, y } : item)),
-    );
+    if (this.dragState.type === 'image') {
+      this.scatteredImages.update((images) =>
+        images.map((item, index) => (index === this.dragState!.index ? { ...item, x, y } : item)),
+      );
+    }
+
+    if (this.dragState.type === 'video') {
+      this.scatteredVideo.update((video) => (video ? { ...video, x, y } : null));
+    }
   }
-
   stopDragging() {
     if (!this.dragState) return;
     this.dragState = null;

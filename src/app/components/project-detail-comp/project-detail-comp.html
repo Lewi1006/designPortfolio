@@ -60,7 +60,7 @@
                   'translate(-50%, -50%) rotate(' + scatteredImages()[i].rotation + 'deg)'
                 "
                 (click)="openGallery(i, galleryDialog)"
-                (pointerdown)="startDragging($event, i)"
+                (pointerdown)="startDragging($event, 'image', i)"
                 (pointermove)="dragImage($event)"
                 (pointerup)="stopDragging()"
                 (pointercancel)="stopDragging()"
@@ -69,8 +69,23 @@
           </div>
 
           @if (currentProject.videos) {
-            <div class="project-video">
-              <div class="video-thumbnail" (click)="openVideo(videoDialog)">
+            <div
+              class="project-video"
+              [style.left.%]="scatteredVideo()?.x"
+              [style.top.%]="scatteredVideo()?.y"
+              [style.z-index]="scatteredVideo()?.zIndex"
+            >
+              <div
+                class="video-thumbnail"
+                (click)="openVideo(videoDialog)"
+                [style.transform]="
+                  'translate(-50%, -50%) rotate(' + scatteredVideo()?.rotation + 'deg)'
+                "
+                (pointerdown)="startDragging($event, 'video')"
+                (pointermove)="dragImage($event)"
+                (pointerup)="stopDragging()"
+                (pointercancel)="stopDragging()"
+              >
                 <video preload="metadata">
                   <source [src]="currentProject.videos" type="video/mp4" />
                 </video>

@@ -1,5 +1,6 @@
 export interface DragState {
-  index: number;
+  type: 'image' | 'video';
+  index?: number;
   offsetX: number;
   offsetY: number;
 }

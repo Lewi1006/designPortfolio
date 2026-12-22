@@ -77,7 +77,6 @@
   .media {
     @include scrollbar();
 
-    
     position: relative;
     width: 100%;
     flex: 1;
@@ -102,7 +101,8 @@
     // }
 
     .project-images {
-      position: relative;
+      display: contents;
+      // position: relative;
       width: 100%;
       height: 100%;
       min-height: 200px;
@@ -119,14 +119,16 @@
       }
     }
     .project-video {
-      width: 100%;
+      position: absolute;
+      width: fit-content;
 
       .video-thumbnail {
         display: inline-block;
         cursor: pointer;
 
         video {
-          height: 100px;
+          display: block;
+          height: 110px;
           width: auto;
           object-fit: contain;
         }

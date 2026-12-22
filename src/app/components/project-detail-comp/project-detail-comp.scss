@@ -100,6 +100,48 @@
     //   }
     // }
 
+    .interaction-hint {
+      position: absolute;
+      bottom: 0px;
+      right: 0px;
+      z-index: 100;
+
+      padding: 20px 40px;
+      // border-radius: 5px;
+
+      clip-path: polygon(
+        50% 0%,
+        60% 25%,
+        85% 12%,
+        78% 38%,
+        100% 50%,
+        78% 62%,
+        85% 88%,
+        60% 75%,
+        50% 100%,
+        40% 75%,
+        15% 88%,
+        22% 62%,
+        0% 50%,
+        22% 38%,
+        15% 12%,
+        40% 25%
+      );
+
+      font-family: 'Departure Mono';
+      font-size: 12px;
+      font-style: italic;
+      background-color: $color-pixel-hover;
+      color: white;
+
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+
+      &.hidden {
+        opacity: 0;
+      }
+    }
+
     .project-images {
       display: contents;
       // position: relative;
@@ -203,9 +245,9 @@
       opacity: 0.8;
     }
 
-      &.black-background {
-    display: none;
-  }
+    &.black-background {
+      display: none;
+    }
   }
 
   .gallery-image {
@@ -265,6 +307,4 @@
       right: 0;
     }
   }
-
- 
 }

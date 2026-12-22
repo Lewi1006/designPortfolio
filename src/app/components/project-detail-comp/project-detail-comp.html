@@ -38,15 +38,9 @@
         </div>
 
         <div class="media">
-          <!-- <div class="project-images">
-            @for (image of currentProject.images; track image) {
-              <img
-                [src]="image"
-                [alt]="currentProject.title"
-                (click)="openGallery($index, galleryDialog)"
-              />
-            }
-          </div> -->
+          <div class="interaction-hint" [class.hidden]="!showInteractionHint()">
+            <span>drag to move <br> click to open</span>
+          </div>
           <div class="project-images">
             @for (image of currentProject.images; track image; let i = $index) {
               <img
@@ -111,7 +105,7 @@
         <button class="close-button" (click)="closeGallery(galleryDialog)">close</button>
 
         @if (selectedImageIndex() !== null) {
-          <div class="gallery-background"   [class.black-background]="galleryHasBlackBackground()">
+          <div class="gallery-background" [class.black-background]="galleryHasBlackBackground()">
             <img [src]="getSelectedImage(currentProject.images)" alt="" aria-hidden="true" />
           </div>
 

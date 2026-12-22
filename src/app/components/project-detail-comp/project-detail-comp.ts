@@ -30,6 +30,7 @@ export class ProjectDetailComp implements OnInit {
   scatteredImages = signal<ScatteredImage[]>([]);
   scatteredVideo = signal<ScatteredImage | null>(null);
   galleryHasBlackBackground = signal(false);
+  showInteractionHint = signal(true);
 
   cursorPosition = signal({ x: 0, y: 0 });
   navigationDirection = signal<'previous' | 'next' | null>(null);
@@ -182,7 +183,7 @@ export class ProjectDetailComp implements OnInit {
       this.selectedImageIndex.set(0);
     }
 
-      this.checkGalleryBackground(this.getSelectedImage(images));
+    this.checkGalleryBackground(this.getSelectedImage(images));
   }
 
   openVideo(dialog: HTMLDialogElement) {
@@ -229,6 +230,7 @@ export class ProjectDetailComp implements OnInit {
     const rect = element.getBoundingClientRect();
 
     this.hasDragged = false;
+    this.showInteractionHint.set(false);
 
     this.dragState = {
       type,

@@ -4,9 +4,18 @@
       <div class="project-wrapper">
         <div class="project-info">
           <div class="project-facts">
-            <h1>
+            <div class="title-row">
+              <a class="arrow-back" [routerLink]="['/', category]" aria-label="Back to overview">
+                &#8592;
+              </a>
+
+              <h1>
+                <app-pixel-comp [text]="currentProject.title" />
+              </h1>
+            </div>
+            <!-- <h1>
               <app-pixel-comp [text]="currentProject.title" />
-            </h1>
+            </h1> -->
             <div class="specifications">
               @for (specification of currentProject.specifications; track specification.label) {
                 <div class="specification">
@@ -29,12 +38,32 @@
         </div>
 
         <div class="media">
-          <div class="project-images">
+          <!-- <div class="project-images">
             @for (image of currentProject.images; track image) {
               <img
                 [src]="image"
                 [alt]="currentProject.title"
                 (click)="openGallery($index, galleryDialog)"
+              />
+            }
+          </div> -->
+          <div class="project-images">
+            @for (image of currentProject.images; track image; let i = $index) {
+              <img
+                [draggable]="false"
+                [src]="image"
+                [alt]="currentProject.title"
+                [style.left.%]="scatteredImages()[i].x"
+                [style.top.%]="scatteredImages()[i].y"
+                [style.z-index]="scatteredImages()[i].zIndex"
+                [style.transform]="
+                  'translate(-50%, -50%) rotate(' + scatteredImages()[i].rotation + 'deg)'
+                "
+                (click)="openGallery(i, galleryDialog)"
+                (pointerdown)="startDragging($event, i)"
+                (pointermove)="dragImage($event)"
+                (pointerup)="stopDragging()"
+                (pointercancel)="stopDragging()"
               />
             }
           </div>

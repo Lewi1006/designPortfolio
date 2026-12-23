@@ -1,0 +1,52 @@
+@use '../../../../public/styles/main' as *;
+
+.impressum {
+  padding-top: 30px;
+  height: 100%;
+  width: 100%;
+}
+
+.impressum-wrapper {
+  @include d-flex(row, flex-start, flex-start);
+
+  h1 {
+    width: 30%;
+    font-size: 24px;
+    font-family: 'Departure Mono';
+    font-weight: 400;
+  }
+
+  .impressum-facts {
+    width: 30%;
+
+    h2 {
+      margin-bottom: 12px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    p {
+      line-height: 1.6;
+      margin-bottom: 40px;
+    }
+
+    a {
+      text-decoration: none;
+      // text-underline-offset: 3px;
+
+      &:hover {
+        color: $color-pixel-hover;
+      }
+    }
+
+    .copyright {
+      color: $color-pixel-hover;
+      margin-top: 40px;
+      font-size: 14px;
+      // opacity: 0.6;
+    }
+
+    .disclaimer {
+    }
+  }
+}

@@ -1,0 +1,61 @@
+
+@use '../../../../public/styles/main' as *;
+
+.work {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.work-category {
+  position: relative;
+  width: 100%;
+  height: 50%;
+  overflow: hidden;
+
+  a {
+    @include d-flex(row, center, center);
+    width: 100%;
+    height: 100%;
+    text-decoration: none;
+  }
+
+  .category-title {
+    font-size: clamp(60px, 12vw, 180px);
+    font-weight: 900;
+    text-transform: uppercase;
+    color:pink;
+    transition: transform 0.3s ease;
+
+    app-pixel-comp {
+      display: block;
+    }
+  }
+
+  &:hover {
+    .category-title {
+      transform: scale(1.04);
+    }
+  }
+}
+
+.design {
+  background-image: url('/assets/work/design-closeup.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+.frontend {
+  background-image: url('/assets/work/frontend-closeup.jpg');
+  background-size: cover;
+  background-position: center;
+}
+
+@media (max-width: 768px) {
+  .work-category {
+    .category-title {
+      font-size: clamp(48px, 14vw, 100px);
+    }
+  }
+}

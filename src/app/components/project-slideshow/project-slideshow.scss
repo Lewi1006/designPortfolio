@@ -1,10 +1,12 @@
 @use '../../../../public/styles/main' as *;
 
-
 :host {
   display: block;
   position: absolute;
   inset: 0;
+  width: 100%;
+  max-width: 1440px; // same as .content
+  margin-inline: auto;
   pointer-events: none;
 }
 
@@ -17,8 +19,8 @@
   pointer-events: none;
 
   &.hidden {
-  display: none;
-}
+    display: none;
+  }
 
   .slideshow-image {
     position: absolute;

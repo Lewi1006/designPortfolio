@@ -36,15 +36,16 @@ export class ProjectDetailComp implements OnInit {
   navigationDirection = signal<'previous' | 'next' | null>(null);
   // Gives us access to information about the currently active route (URL).
   route = inject(ActivatedRoute);
-
+  
   // Reads the value of the 'slug' parameter from the URL.
   // Example: /design/spielraum → slug = 'spielraum'
   slug = this.route.snapshot.paramMap.get('slug');
-
+  
   // Reads the first segment of the URL to identify the project category.
   // Example: /design/spielraum → category = 'design'
   //          /frontend/my-website → category = 'frontend'
-  category = this.route.snapshot.url[0].path;
+  category = this.route.snapshot.url[1].path;
+  backRoute = ['/work', this.category];
 
   findProject() {
     if (this.category === 'design') {

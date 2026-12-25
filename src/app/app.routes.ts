@@ -6,15 +6,21 @@ import { DesignComp } from './components/design-comp/design-comp';
 import { ProjectDetailComp } from './components/project-detail-comp/project-detail-comp';
 import { LegalComp } from './components/legal-comp/legal-comp';
 import { PrivacyComp } from './components/privacy-comp/privacy-comp';
+import { WorkComp } from './components/work-comp/work-comp';
+import { ContactComp } from './components/contact-comp/contact-comp';
 
 export const routes: Routes = [
   { path: '', component: LandingComp },
+  { path: 'work', component: WorkComp },
+  { path: 'contact', component: ContactComp },
   { path: 'about', component: AboutComp },
   { path: 'about/cv', component: AboutComp },
-  { path: 'frontend', component: FrontendComp },
-  { path: 'design', component: DesignComp },
-  { path: 'frontend/:slug', component: ProjectDetailComp },
-  { path: 'design/:slug', component: ProjectDetailComp },
+
+  { path: 'work/frontend', component: FrontendComp },
+  { path: 'work/design', component: DesignComp },
+  { path: 'work/frontend/:slug', component: ProjectDetailComp },
+  { path: 'work/design/:slug', component: ProjectDetailComp },
+
   { path: 'impressum', component: LegalComp },
-{ path: 'privacy-policy', component: PrivacyComp },
+  { path: 'privacy-policy', component: PrivacyComp },
 ];

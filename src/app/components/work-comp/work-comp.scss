@@ -1,0 +1,61 @@
+@use '../../../../public/styles/main' as *;
+
+.work {
+  width: 100%;
+  height: 100%;
+}
+
+.work-wrapper {
+  width: 100%;
+  height: 100%;
+
+  @include d-flex(column, center, center);
+
+  .work-category {
+    width: 100%;
+    height: 50%;
+    overflow: hidden;
+
+    a {
+      @include d-flex(row, center, center);
+      width: 100%;
+      height: 100%;
+      text-decoration: none;
+
+      .category-title {
+        font-size: clamp(60px, 12vw, 180px);
+        font-weight: 900;
+        // color: greenyellow;
+        color: black;
+        transition: transform 0.3s ease;
+        filter: drop-shadow(0 0 5px rgba($color-pixel-hover, 2));
+
+        app-pixel-comp {
+          display: block;
+        }
+      }
+    }
+
+    &:hover {
+      .category-title {
+        transform: scale(1.04);
+      }
+    }
+  }
+
+  .design {
+    background-image: url('../../../../public/img/sticker-puppy-bag.webp');
+    background-size: cover;
+    //  background-size: 50%;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  .frontend {
+    background-image: url('../../../../public/img/sticker-suitcases.webp');
+    background-size: cover;
+    // background-size: 50%;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+}

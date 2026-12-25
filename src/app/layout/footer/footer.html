@@ -3,11 +3,11 @@
     <section class="footer">
       <div class="footer-side">
         <!-- <a routerLink="/" (click)="resetLanding()">Leonie Wind</a> -->
-         <a routerLink="/" (click)="resetLanding()">
+         <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="resetLanding()">
           <app-pixel-comp text="Leonie Wind" />
         </a>
         
-            <a routerLink="/about">
+            <a routerLink="/about" routerLinkActive="active">
           <app-pixel-comp text="() About" />
         </a>
         <!-- <a routerLink="/about">() About</a> -->
@@ -16,22 +16,22 @@
 
       <div class="footer-side">
         @if (isAboutPage()) {
-           <a routerLink="/impressum">
+           <a routerLink="/impressum" routerLinkActive="active">
             <app-pixel-comp text="() Impressum" />
           </a>
 
-          <a routerLink="/privacy-policy">
+          <a routerLink="/privacy-policy" routerLinkActive="active">
             <app-pixel-comp text="() Privacy Policy" />
           </a>
           <!-- <a routerLink="/impressum">() Impressum</a>
           <a routerLink="/privacy-policy">() Privacy Policy</a> -->
         } @else {
-            <a routerLink="/design">
-            <app-pixel-comp text="() Design" />
+            <a routerLink="/contact" routerLinkActive="active">
+            <app-pixel-comp text="() Contact" />
           </a>
 
-          <a routerLink="/frontend">
-            <app-pixel-comp text="() Frontend" />
+          <a routerLink="/work" routerLinkActive="active">
+            <app-pixel-comp text="() Work" />
           </a>
           <!-- <a routerLink="/design">() Design</a>
           <a routerLink="/frontend">() Frontend</a> -->

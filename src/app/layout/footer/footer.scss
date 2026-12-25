@@ -24,3 +24,10 @@ footer {
     }
   }
 }
+
+
+a.active {
+  app-pixel-comp {
+    filter: drop-shadow(0 0 5px rgba($color-pixel-hover, 1.3));
+  }
+}

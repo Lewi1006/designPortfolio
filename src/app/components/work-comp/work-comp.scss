@@ -1,55 +1,60 @@
-
 @use '../../../../public/styles/main' as *;
 
 .work {
   width: 100%;
-  height: 100vh;
-  display: flex;
-  flex-direction: column;
+  height: 100%;
 }
 
-.work-category {
-  position: relative;
+.work-wrapper {
   width: 100%;
-  height: 50%;
-  overflow: hidden;
+  height: 100%;
 
-  a {
-    @include d-flex(row, center, center);
+  @include d-flex(column, center, center);
+
+  .work-category {
     width: 100%;
-    height: 100%;
-    text-decoration: none;
-  }
+    height: 50%;
+    overflow: hidden;
 
-  .category-title {
-    font-size: clamp(60px, 12vw, 180px);
-    font-weight: 900;
-    text-transform: uppercase;
-    color: black;
-    transition: transform 0.3s ease;
+    a {
+      @include d-flex(row, center, center);
+      width: 100%;
+      height: 100%;
+      text-decoration: none;
 
-    app-pixel-comp {
-      display: block;
+      .category-title {
+        font-size: clamp(60px, 12vw, 180px);
+        font-weight: 900;
+        color: greenyellow;
+        transition: transform 0.3s ease;
+        filter: drop-shadow(0 0 5px rgba($color-pixel-hover, 1.5));
+
+        app-pixel-comp {
+          display: block;
+        }
+      }
+    }
+
+    &:hover {
+      .category-title {
+        transform: scale(1.04);
+      }
     }
   }
 
-  &:hover {
-    .category-title {
-      transform: scale(1.04);
-    }
+  .design {
+    background-image: url('../../../../public/img/sticker-puppy-bag.webp');
+    background-size: cover;
+    //  background-size: 50%;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  .frontend {
+    background-image: url('../../../../public/img/sticker-suitcases.webp');
+    background-size: cover;
+    // background-size: 50%;
+    background-position: center;
+    background-repeat: no-repeat;
   }
 }
-
-.design {
-  background-image: url('/assets/work/design-closeup.jpg');
-  background-size: cover;
-  background-position: center;
-}
-
-.frontend {
-  background-image: url('/assets/work/frontend-closeup.jpg');
-  background-size: cover;
-  background-position: center;
-}
-
-

@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
-import { RouterLink, Router } from '@angular/router';
+import { RouterLink, Router, RouterLinkActive } from '@angular/router';
 import { TrinketService } from '../../shared/services/trinket.service';
 import { PixelComp } from '../../components/pixel-comp/pixel-comp';
 
 @Component({
-  imports: [RouterLink, PixelComp],
+  imports: [RouterLink, RouterLinkActive, PixelComp],
   selector: 'app-footer',
   styleUrl: './footer.scss',
   templateUrl: './footer.html',
